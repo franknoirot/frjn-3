@@ -193,7 +193,8 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   /* Keep the cover and envelope face up, in front of the emerging page. */
   ::view-transition-group(binding), ::view-transition-group(envelope) {
     z-index: 2;
-    animation-duration: .34s;
+    animation-duration: .3s;
+    animation-timing-function: cubic-bezier(.25, 0, .25, 1);
   }
   ::view-transition-old(binding), ::view-transition-new(binding) {
     height: 100%;
@@ -201,10 +202,10 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   }
   ::view-transition-old(envelope), ::view-transition-new(envelope) { height: 100% }
   ::view-transition-new(inside), ::view-transition-old(inside) {
-    animation: slide-right .34s ease-in-out both;
+    animation: slide-right .3s ease-in-out both;
   }
   ::view-transition-new(paper), ::view-transition-old(paper) {
-    animation: slide-down .34s ease-in-out both;
+    animation: slide-down .3s ease-in-out both;
   }
   @keyframes slide-right {
     from { transform: translateX(-100%); clip-path: inset(0 0 0 100%) }
@@ -217,8 +218,12 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
     90% { clip-path: inset(0 0 max(0px, 100% - 100vh)) }
     to { transform: translateY(0); clip-path: inset(0) }
   }
-  ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: .25s }
+  ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: .15s }
   ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
   :root:has(.grid)::view-transition-group(binding),
-  :root:has(.grid)::view-transition-group(envelope) { animation-delay: .25s; animation-fill-mode: both }
+  :root:has(.grid)::view-transition-group(envelope) {
+    animation-delay: .15s;
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(.75, 0, .75, 1);
+  }
 }
