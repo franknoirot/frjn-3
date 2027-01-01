@@ -1,7 +1,6 @@
 // Run manually after deploy. No PDS credentials on Netlify or in the vault.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { did, publication, site } from "./standard.js";
 
@@ -14,6 +13,7 @@ async function get(url) {
 const local = JSON.parse(readFileSync("_site/standard.json", "utf8"));
 const identity = await (await get("https://plc.directory/" + did)).json();
 const pds = identity.service.find(s => s.type === "AtprotoPersonalDataServer").serviceEndpoint;
+const head = await (await get(pds + "/xrpc/com.atproto.sync.getLatestCommit?did=" + did)).json();
 const current = new Map();
 for (const collection of ["site.standard.publication", "site.standard.document"]) {
   const query = new URLSearchParams({ repo: did, collection, limit: 100 });
@@ -40,15 +40,14 @@ if (changes.length && process.argv.includes("--publish")) {
   if (!isDeepStrictEqual(live, local) || proof.trim() !== site) throw Error("Wait for the matching deploy.");
   const goat = (...args) => execFileSync("goat", args, { encoding: "utf8" });
   if (!goat("account", "check-auth").split("\n").includes("DID: " + did)) throw Error("Check the goat account.");
-  const dir = mkdtempSync(tmpdir() + "/garden-");
-  try {
-    for (const { uri, value } of changes) {
-      const file = dir + "/record.json";
-      writeFileSync(file, JSON.stringify(value));
-      goat("record", current.has(uri) ? "update" : "create", "--rkey", uri.split("/").pop(), file);
-      console.log("Published", uri);
-    }
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
+  // One transaction avoids partial imports and repeated session refreshes.
+  // A concurrent repository edit invalidates the preview instead of overwriting it.
+  const writes = changes.map(({ uri, value }) => ({
+    $type: "com.atproto.repo.applyWrites#" + (current.has(uri) ? "update" : "create"),
+    collection: value.$type, rkey: uri.split("/").pop(), value,
+  }));
+  execFileSync("goat", ["xrpc", "procedure", "@pds", "com.atproto.repo.applyWrites", "-"], {
+    input: JSON.stringify({ repo: did, swapCommit: head.cid, writes }),
+  });
+  console.log("Published", writes.length, "records.");
 }

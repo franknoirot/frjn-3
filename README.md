@@ -47,7 +47,7 @@ at `/standard.json`. The publication date and path determine each record key.
 Keep both stable. A rename or date correction needs manual reconciliation.
 
 After a build, run `pnpm standard` to compare metadata with the public AT Protocol
-repository. After deployment, use `pnpm standard --publish` with [goat](https://github.com/bluesky-social/indigo/tree/main/cmd/goat)
+repository. After deployment, use `pnpm standard --publish` with [goat](https://github.com/bluesky-social/goat)
 signed in as franknoirot.co. It checks the live manifest and publication proof
-first, then creates or updates changed records. It never deletes records or sends
+first, then creates or updates changed records in one batch. It never deletes records or sends
 note bodies. Repeat after publishing new notes or editing metadata.
