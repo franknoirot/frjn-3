@@ -106,3 +106,46 @@ test("only Posts and Now supply document metadata, with no note bodies", () => {
   assert.equal(all[1].value.publishedAt, "2026-12-31T00:00:00.000Z");
   assert.ok(!("content" in all[1].value));
 });
+
+test("deploy hook publishes only changed site metadata from production main", async t => {
+  const { default: hook } = await import("./netlify/functions/deploy-succeeded.mjs");
+  const { writesFor } = await import("./standard-sync.js");
+  const all = records([note("2026-12-31", { kind: "now" })]);
+  all[1].value.path = "/now/2026-12-31/";
+  const current = new Map(all.map(r => [r.uri, r.value]));
+  assert.deepEqual(writesFor(all, current), []);
+  assert.throws(() => writesFor([{ ...all[1], value: { ...all[1].value, $type: "app.bsky.feed.post" } }], current));
+  const prior = process.env.STANDARD_APP_PASSWORD;
+  process.env.STANDARD_APP_PASSWORD = "test-only";
+  t.after(() => {
+    if (prior === undefined) delete process.env.STANDARD_APP_PASSWORD;
+    else process.env.STANDARD_APP_PASSWORD = prior;
+  });
+  const replies = [];
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push({ url, ...options });
+    return Response.json(replies.shift());
+  });
+  const event = (context, branch) => ({ json: async () => ({ payload: { context, branch } }) });
+  await hook(event("deploy-preview", "main"));
+  await hook(event("production", "experiment"));
+  assert.equal(calls.length, 0);
+  const did = site.split("/")[2];
+  const pages = [{service:[{type:"AtprotoPersonalDataServer",serviceEndpoint:"https://example.org"}]},
+    {cid:"before"}, {records:[all[0]]}, {records:[]}];
+  const fake = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url, options) =>
+    url.endsWith("site.standard.publication") ? new Response(site) : fake(url, options));
+  replies.push(all, ...pages, {did, accessJwt:"test"}, all, {});
+  await hook(event("production", "main"));
+  const writes = calls.filter(c => c.url.endsWith("applyWrites"));
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].headers.Authorization, "Bearer test");
+  const batch = JSON.parse(writes[0].body);
+  assert.equal(batch.swapCommit, "before");
+  assert.deepEqual(batch.writes.map(w => w.value), [all[1].value]);
+  replies.push(all, ...pages, {did, accessJwt:"test"}, [all[0]]);
+  await assert.rejects(hook(event("production", "main")), /newer/);
+  assert.equal(calls.filter(c => c.url.endsWith("applyWrites")).length, 1);
+});

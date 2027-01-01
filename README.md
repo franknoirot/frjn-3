@@ -50,8 +50,15 @@ Eleventy writes the publication proof, document links and a metadata manifest
 at `/standard.json`. The publication date and path determine each record key.
 Keep both stable. A rename or date correction needs manual reconciliation.
 
-After a build, run `pnpm standard` to compare metadata with the public AT Protocol
-repository. After deployment, use `pnpm standard --publish` with [goat](https://github.com/bluesky-social/goat)
+A Netlify deploy-success function reconciles the canonical live manifest on
+production main. Previews skip it. Keep a dedicated Bluesky app password in
+`STANDARD_APP_PASSWORD` for production only. Prefer Functions scope when
+available. Production build code can also read all-scope variables. Never
+commit that password or include it in the generated site. Check the
+`deploy-succeeded` function log if a metadata change is missing.
+
+For a manual check after a build, run `pnpm standard` to compare metadata with the public AT Protocol
+repository. To retry after deployment, use `pnpm standard --publish` with [goat](https://github.com/bluesky-social/goat)
 signed in as franknoirot.co. It checks the live manifest and publication proof
 first, then creates or updates changed records in one batch. It never deletes records or sends
-note bodies. Repeat after publishing new notes or editing metadata.
+note bodies.
