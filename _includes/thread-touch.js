@@ -6,7 +6,7 @@ export function mount({ grid, svg, cards, links, highlight, title, jump, first }
   const strip = document.querySelector(".walk")
   const [trail, up, down, close, exits] = strip.children
   const steps = []
-  let branches = []
+  let branches = [], radius
   grid.classList.add("margins")
   for (const [card, urls] of links) {
     if (!urls.length) continue
@@ -19,8 +19,9 @@ export function mount({ grid, svg, cards, links, highlight, title, jump, first }
 
   function draw() {
     if (!steps.length) return
+    radius = grid.querySelector(".knot").offsetHeight / 2
     branches = cards.filter(c => c.matches(".linked, .origin")).map(card => ({
-      card, x: card.offsetLeft + card.offsetWidth / 2, y: card.offsetTop + card.offsetHeight - 22,
+      card, x: card.offsetLeft + card.offsetWidth / 2, y: card.offsetTop + card.offsetHeight - radius,
     }))
     const top = branches[0].y, bottom = branches.at(-1).y
     ink.setAttribute("d", `M12 ${top} V${bottom} ` + branches.map(({x, y}) => `M12 ${y} H${x}`).join(" "))
@@ -78,7 +79,7 @@ export function mount({ grid, svg, cards, links, highlight, title, jump, first }
   document.addEventListener("click", event => {
     if (!steps.length || event.target.closest("button, a, dialog, .walk")) return
     const box = grid.getBoundingClientRect()
-    const branch = branches.find(b => Math.abs(event.clientY - box.top - b.y) < 22 && event.clientX <= box.left + b.x)
+    const branch = branches.find(b => Math.abs(event.clientY - box.top - b.y) < radius && event.clientX <= box.left + b.x)
     if (branch) visit(branch.card)
     else end()
   })
