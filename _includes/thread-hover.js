@@ -62,7 +62,7 @@ export function threadHover(grid, edges, highlight) {
     const above = bottom <= 0
     hint.style.top = above ? "8px" : "auto"
     hint.style.bottom = above ? "auto" : "8px"
-    const title = (above ? "↑ " : "↓ ") + destination.querySelector("a").textContent.trim()
+    const title = (above ? "↑ " : "↓ ") + destination.querySelector(".title").textContent.trim()
     if (hint.textContent !== title) hint.textContent = title
   }
 

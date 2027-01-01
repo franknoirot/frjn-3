@@ -15,44 +15,49 @@ img { max-width: 100%; max-height: 90vh }
 .grid:not(:has(.threads)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)) }
 .summary { display: flow-root; overflow-wrap: anywhere; line-height: 1.25 }
 .summary a { color: #202334; text-decoration: none; font-weight: 600 }
-.summary a:hover, .summary a:focus-visible { color: #0000ee; text-decoration: underline }
+.summary a:focus-visible { outline: 2px solid #0000ee; outline-offset: 2px }
+:is(.posts, .projects, .pages) a:hover span { text-decoration: underline; text-underline-offset: .15em }
 .summary small { display: block; color: #585c68; font-size: .76rem; margin-block: .3rem }
 .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
-.summary .extra { display: none }
 
-.posts .summary { border-top: 1px solid #626572 }
-.posts small:first-child { text-transform: uppercase; letter-spacing: .07em; font-size: .67rem }
-.posts a { font: bold 1rem/1.18 Georgia, serif }
+.posts a { font: bold 1.04rem/1.2 Georgia, serif }
 .posts img { max-height: 4rem }
 
+/* The caption shares the cover’s footprint, keeping the thread endpoints still. */
+.books a { display: grid; justify-items: center; font-size: .93rem }
 .books img {
-  max-height: 6rem;
+  grid-area: 1 / 1;
+  height: 8.5rem;
+  max-height: none;
   border-radius: 1px 3px 3px 1px;
-  border-left: 2px solid #0004;
-  box-shadow: 1px 0 #fff, 2px 0 #aaa, 3px 2px 4px #0003;
+  box-shadow: 1px 0 white, 2px 0 #aaa, 3px 3px 5px #0003;
+  margin: 0;
 }
-.books small:first-of-type { color: #353849; font-size: .84rem }
+.books .caption {
+  grid-area: 1 / 1;
+  align-self: end;
+  text-align: center;
+  text-wrap: balance;
+  padding: .6rem .3rem 0;
+  background: #fffffff5;
+}
+.books small { font-weight: normal }
+.books img + .caption { opacity: 0 }
+.books:is(:hover, :focus-within) .caption { opacity: 1 }
 
-.letters .summary {
-  background: #fffdf6;
-  box-shadow: inset 0 0 0 1px #e7e3d9;
-  padding: .5rem .65rem;
+.letters a {
+  display: block;
+  background: #fffdf6 url(stamp.svg) no-repeat right .35rem top .3rem / 37% auto;
+  box-shadow: inset 0 0 0 1px #e7e3d9, 0 1px 2px #0001;
+  padding: .7rem;
   border-top: 3px solid;
   border-image: repeating-linear-gradient(120deg, #a74641 0 8px, transparent 8px 14px, #43618c 14px 22px, transparent 22px 28px) 3 0 0;
+  font: italic 1rem/1.2 Georgia, serif;
+  color: #283f60;
 }
-.letters small:first-child { margin: 0 0 .65rem; font: .75rem/1.35 monospace }
-.letters small:first-child::before {
-  content: "✶";
-  float: right;
-  width: 1.45rem;
-  text-align: center;
-  font: 1.3rem/1.25 Georgia, serif;
-  color: #43618c;
-  background: #e2ebf4;
-  border: 2px dotted white;
-  outline: 1px solid #43618c60;
-}
-.letters a { font: .88rem/1.3 monospace }
+.letters time { display: block; font: .7rem monospace; min-height: 24cqi }
+.letters span { display: block; text-align: center; text-wrap: balance; margin-bottom: .35rem }
+.letters small { font: .8rem/1.25 Georgia, serif; text-align: center }
 
 .projects img {
   box-sizing: border-box;
@@ -65,28 +70,25 @@ img { max-width: 100%; max-height: 90vh }
   background-repeat: no-repeat;
   background-size: 7px 8px;
 }
-.now .summary { border-left: 2px solid #b26446; padding-left: .6rem }
-.now small:first-child { color: #8a4228 }
-.now a { font: italic 1.12rem Georgia, serif }
-.now img { border: 3px solid white; box-shadow: 0 1px 4px #0003; box-sizing: border-box }
+.now .summary { padding: .45rem .45rem .75rem; background: white; box-shadow: 0 2px 6px #0002, 0 0 1px #0005 }
+.now .summary:not(:has(img)) { background: #fff4b9; padding: 1rem .8rem 1.35rem }
+.now a { display: block; font: italic 1.06rem/1.2 Georgia, serif }
+.now time { display: block; font: .78rem/1.6 monospace; color: #674d3a }
+.now img { width: 100%; aspect-ratio: 1.55; object-fit: cover; max-height: none }
 .pages img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
 
 @container note (min-width: 11rem) {
   .posts img { float: right; max-width: 29%; max-height: 5rem; margin: .15rem 0 .3rem .45rem }
-  .books img, .pages img { float: left; max-width: 36%; margin: 0 .65rem .35rem 0 }
-  .books .summary { font-size: .93rem }
-  .books small { overflow: hidden }
-  .letters small:first-child::before { width: 1.75rem }
+  .pages img { float: left; max-width: 36%; margin: 0 .65rem .35rem 0 }
 }
 @container note (min-width: 14rem) {
-  .books img { max-height: 8rem }
-  .summary .extra { display: block }
+  .books img { height: 11rem }
   .posts a { font-size: 1.25rem }
   .posts img { max-width: 34%; max-height: 6.5rem }
   .projects img { max-height: 9rem }
-  .letters .summary { padding: .75rem 1rem }
-  .letters a { font-size: 1rem }
-  .now img { float: right; max-width: 40%; margin-left: .5rem }
+  .letters a { padding: 1rem; font-size: 1.2rem }
+  .now a { font-size: 1.25rem }
+  .now img { aspect-ratio: 1.8 }
 }
 
 .threads {
@@ -111,6 +113,7 @@ img { max-width: 100%; max-height: 90vh }
 .threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .books .caption { transition: opacity 140ms }
   .threads ~ article {
     transition: opacity 180ms ease-out, outline-color 160ms, background-color 160ms;
   }

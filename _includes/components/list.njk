@@ -1,7 +1,7 @@
 {% macro title(n) %}
   <a href="{{ n.url }}">
     {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
-    <span>{{ n.title }}</span>
+    <span class="title">{{ n.title }}</span>
   </a>
 {% endmacro %}
 
@@ -10,34 +10,37 @@
 {% endmacro %}
 
 {% macro posts(n) %}
-  <small>Post · {{ n.category | capitalize }}</small>
   {{ title(n) }}
-  <small>{{ date(n) }} · {{ n.stage }}</small>
+  <small>{{ date(n) }}</small>
 {% endmacro %}
 
 {% macro books(n) %}
-  {{ title(n) }}
-  <small>{{ n.author }}</small>
-  <small>Book{% if n.year %} · {{ n.year }}{% endif %}</small>
-  <small class="extra">Updated {{ date(n) }}</small>
+  <a href="{{ n.url }}">
+    {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+    <span class="caption"><span class="title">{{ n.title }}</span>
+      <small>{{ [n.author, n.year] | select | join(" · ") }}</small>
+    </span>
+  </a>
 {% endmacro %}
 
 {% macro projects(n) %}
   {{ title(n) }}
-  <small>Project · {{ n.organization }}</small>
-  <small>{{ n.role }} · {{ date(n) }}</small>
 {% endmacro %}
 
 {% macro letters(n) %}
-  <small>Letter<br>{{ date(n) }}</small>
-  {{ title(n) }}
-  {% if n.subject %}<small>To {{ n.to }}</small>{% endif %}
+  <a href="{{ n.url }}" aria-label="{{ n.title }}, {{ n.date | stamp }}">
+    {{ date(n) }}
+    <span class="title">{{ n.to or n.title }}</span>
+    {% if n.subject %}<small>{{ n.subject }}</small>{% endif %}
+  </a>
 {% endmacro %}
 
 {% macro now(n) %}
-  <small>Now · {{ date(n) }}</small>
-  {{ title(n) }}
-  {% if n.outgoing.length %}<small>{{ n.outgoing.length }} {{ "link" if n.outgoing.length == 1 else "links" }}</small>{% endif %}
+  <a href="{{ n.url }}">
+    {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+    {{ date(n) }}
+    <span class="title">{{ n.title }}</span>
+  </a>
 {% endmacro %}
 
 {% macro pages(n) %}
