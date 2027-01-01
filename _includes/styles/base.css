@@ -335,6 +335,7 @@ img { max-width: 100%; max-height: 90vh }
 .following.isolated article:not(.origin) { opacity: .8 }
 .following article:is(.origin, .linked) { outline-color: color-mix(in srgb, var(--thread-color) 50%, transparent); background-color: var(--canvas) }
 .following article.origin { outline-color: var(--thread-color); outline-width: 2px }
+.following .origin .summary a:focus { outline: none }
 .following path:not(.linked) { stroke-opacity: .025 }
 .following path.linked { stroke-opacity: var(--thread-active, .45); stroke-width: 1.5 }
 
