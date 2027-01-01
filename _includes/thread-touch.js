@@ -1,27 +1,18 @@
 // Use the same links as hover. Branches meet in the margin, in the
 // space below each row, so they never intercept taps on a note.
-export function threadTouch(grid, cards, highlight, destination, first) {
+export function mount({ grid, svg, cards, links, highlight, title, jump, first }) {
   if (!cards.some(card => card.dataset.links)) return () => {}
-  const svg = grid.querySelector(".threads")
   const ink = svg.appendChild(document.createElementNS(svg.namespaceURI, "path"))
-  const strip = document.body.appendChild(document.createElement("aside"))
-  strip.className = "walk"
-  strip.setAttribute("aria-label", "Thread trail")
-  strip.innerHTML = '<div></div><button>↑</button><button>↓</button><button aria-label="End thread">×</button><section></section>'
+  const strip = document.querySelector(".walk")
   const [trail, up, down, close, exits] = strip.children
-  up.setAttribute("aria-label", "Jump to a connection above")
-  down.setAttribute("aria-label", "Jump to a connection below")
-  const title = card => card.querySelector(".title").textContent.trim()
-  const jump = card => card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
   const steps = []
   let branches = []
-  strip.hidden = true
   grid.classList.add("margins")
-  for (const card of cards) {
-    if (!card.dataset.links) continue
+  for (const [card, urls] of links) {
+    if (!urls.length) continue
     const handle = card.appendChild(document.createElement("button"))
     handle.className = "knot"
-    handle.textContent = card.dataset.links.split(" ").length
+    handle.textContent = urls.length
     handle.setAttribute("aria-label", "Follow threads from " + title(card) + " (" + handle.textContent + ")")
     handle.onclick = () => visit(card)
   }
@@ -68,10 +59,10 @@ export function threadTouch(grid, cards, highlight, destination, first) {
       button.onclick = () => { visit(step); jump(step) }
     }
     exits.replaceChildren()
-    for (const edge of routes) if (edge.card === card && edge.other.matches("a")) {
+    for (const edge of routes) if (edge.card === card && edge.href) {
       const link = exits.appendChild(document.createElement("a"))
-      link.href = edge.other.hasAttribute("data-category") ? destination(edge) : edge.other.href
-      link.textContent = edge.other.firstChild.textContent.trim() + " " + edge.urls.length
+      link.href = edge.href
+      link.textContent = title(edge.other) + " " + edge.names.length
     }
     trail.scrollLeft = trail.scrollWidth
     draw()

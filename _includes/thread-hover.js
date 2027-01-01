@@ -1,10 +1,9 @@
 // Test a wider stroke of the same curve without putting a hit target over
 // the notes. A pointer can stop anywhere on the thread and still scroll.
-export function threadHover(grid, edges, sections, highlight, destinationUrl) {
+export function mount({ grid, svg: threads, edges, sections, highlight, title, jump }) {
   const surface = document.body
   const endpoint = ".grid article, nav a[data-thread]"
   // Paint just the aimed path above intervening cards. Keep the rest behind them.
-  const threads = grid.querySelector(".threads")
   const raised = grid.appendChild(threads.cloneNode(false))
   raised.classList.add("raised")
   for (const edge of edges) edge.path = threads.appendChild(document.createElementNS(threads.namespaceURI, "path"))
@@ -66,18 +65,11 @@ export function threadHover(grid, edges, sections, highlight, destinationUrl) {
     const edge = clickable(event)
     if (!edge) return
     event.preventDefault()
-    if (edge.other.hasAttribute("data-category")) {
-      location.assign(destinationUrl(edge))
-      return
-    }
+    if (edge.href) return location.assign(edge.href)
     const target = otherEnd(edge, event)
-    const link = target.matches("a") ? target : target.querySelector("a")
-    link.focus({ preventScroll: true })
+    target.querySelector("a").focus({ preventScroll: true })
     activate(target)
-    target.scrollIntoView({
-      block: "center",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    })
+    jump(target)
   })
 
   function showDestination(event) {
@@ -96,8 +88,8 @@ export function threadHover(grid, edges, sections, highlight, destinationUrl) {
     const above = bottom <= 0
     hint.style.top = above ? "8px" : "auto"
     hint.style.bottom = above ? "auto" : "8px"
-    const title = (above ? "↑ " : "↓ ") + (destination.querySelector(".title")?.textContent.trim() || destination.firstChild.textContent.trim())
-    if (hint.textContent !== title) hint.textContent = title
+    const label = (above ? "↑ " : "↓ ") + title(destination)
+    if (hint.textContent !== label) hint.textContent = label
   }
 
   function activate(card) {
