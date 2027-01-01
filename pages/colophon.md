@@ -12,7 +12,7 @@ I mostly write my posts in [Obsidian](https://obsidian.md). I respect what they'
 
 ## Design
 
-The front page puts all the public notes in one grid. A book shows its cover, a project shows its screenshot, and other notes use the first image in the text when there is one. Hover over a note or tab to its link to see what it points to and what points back.
+The front page puts all the public notes in one grid. A book shows its cover, a project shows its screenshot, and other notes use the first image in the text when there is one. Hover over a note or tab to its link to see what it points to and what points back. Click a line to follow it across the grid, or click the title to read the note.
 
 ## Tech
 

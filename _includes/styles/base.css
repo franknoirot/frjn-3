@@ -30,6 +30,8 @@ img { max-width: 100%; max-height: 90vh }
 .following path:not(.linked) { stroke-opacity: .025 }
 .following path.linked { stroke-opacity: .45; stroke-width: 1.5 }
 
+.threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
+
 @media (prefers-reduced-motion: no-preference) {
   .threads ~ article {
     transition: opacity 180ms ease-out, outline-color 160ms, background-color 160ms;

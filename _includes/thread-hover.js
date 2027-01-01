@@ -5,7 +5,54 @@ export function threadHover(grid, edges, highlight) {
   const hint = document.body.appendChild(document.createElement("span"))
   hint.hidden = true
   hint.style.cssText = "position:fixed;pointer-events:none;inset-inline:0;margin:auto;width:fit-content;background:Canvas;color:CanvasText;padding:.4em;border:1px solid"
-  let origin, routes = [], destination, timer, candidate
+  let origin, routes = [], destination, timer, candidate, aimed
+
+  function aim(edge) {
+    if (aimed === edge) return
+    aimed?.path.classList.remove("aimed")
+    aimed = edge
+    aimed?.path.classList.add("aimed")
+    grid.style.cursor = edge ? "pointer" : ""
+  }
+
+  function hit(event, width, paths = routes) {
+    if (!paths.length) return
+    const { left, top } = grid.getBoundingClientRect()
+    pen.lineWidth = width
+    return paths.find(e => pen.isPointInStroke(e.curve, event.clientX - left, event.clientY - top))
+  }
+
+  function otherEnd(edge, event) {
+    if (origin) return edge.card === origin ? edge.other : edge.card
+    // On a faint thread there is no starting note. Jump to the farther end.
+    const distance = card => {
+      const box = card.getBoundingClientRect()
+      return Math.hypot(box.x + box.width / 2 - event.clientX, box.y + box.height / 2 - event.clientY)
+    }
+    return distance(edge.card) > distance(edge.other) ? edge.card : edge.other
+  }
+
+  function clickable(event) {
+    if (event.target.closest("a") || event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    return origin ? hit(event, 6) || hit(event, 16) : hit(event, 10, edges)
+  }
+
+  // Keep focus on the starting link until click, otherwise focusout
+  // clears the very routes needed to follow a second thread.
+  grid.addEventListener("mousedown", event => {
+    if (clickable(event)) event.preventDefault()
+  })
+  grid.addEventListener("click", event => {
+    const edge = clickable(event)
+    if (!edge) return
+    const target = otherEnd(edge, event)
+    target.querySelector("a").focus({ preventScroll: true })
+    activate(target)
+    target.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    })
+  })
 
   function showDestination() {
     if (!destination) return
@@ -21,6 +68,7 @@ export function threadHover(grid, edges, highlight) {
 
   function activate(card) {
     clearTimeout(timer)
+    aim()
     candidate = destination = undefined
     hint.hidden = true
     if (card === origin) return
@@ -42,32 +90,34 @@ export function threadHover(grid, edges, highlight) {
   grid.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return
     const card = event.target.closest("article")
-    if (origin && card !== origin && routes.length) {
-      const { left, top } = grid.getBoundingClientRect()
-      // Prefer a close match where paths diverge, then allow for drift.
-      for (const width of [12, 48]) {
-        pen.lineWidth = width
-        const edge = routes.find(e => pen.isPointInStroke(e.curve, event.clientX - left, event.clientY - top))
-        if (!edge) continue
-        const target = edge.card === origin ? edge.other : edge.card
-        if (card === target) break
-        hover(origin)
-        if (destination !== target) {
-          destination = target
-          showDestination()
-        }
-        return
+    aim(clickable(event))
+    const edge = aimed || hit(event, 48)
+    const target = edge && otherEnd(edge, event)
+    if (target && (!origin || (card !== origin && card !== target))) {
+      hover(origin)
+      if (destination !== target) {
+        destination = target
+        showDestination()
       }
+      return
     }
-    if (card === origin) {
+    if (!origin || card === origin) {
       destination = undefined
       hint.hidden = true
     }
     hover(card)
   })
-  grid.addEventListener("pointerleave", () => hover(null))
+  grid.addEventListener("pointerleave", () => {
+    aim()
+    hint.hidden = true
+    destination = undefined
+    hover(null)
+  })
   grid.addEventListener("focusin", event => activate(event.target.closest("article")))
   grid.addEventListener("focusout", () => activate(null))
-  window.addEventListener("scroll", showDestination, { passive: true })
+  window.addEventListener("scroll", () => {
+    aim()
+    showDestination()
+  }, { passive: true })
   window.addEventListener("resize", showDestination)
 }
