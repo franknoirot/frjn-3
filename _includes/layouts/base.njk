@@ -23,7 +23,7 @@
       {% if archive %}
       <h1 class="view-title" aria-current="page">{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
       {% elif kind and schemas[kind].standalone %}
-      <strong class="view-title" aria-current="page">{{ current.title }}</strong>
+      <h1 class="view-title" aria-current="page">{{ current.title }}</h1>
       {% elif kind %}
       <a href="/{{ kind }}/">{{ schemas[kind].label }}</a>
       <span aria-current="page">{{ current.title }}</span>
