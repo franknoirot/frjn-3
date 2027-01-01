@@ -512,6 +512,9 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 .reading :is(p > img:only-child, video) { display: block; margin: 1.6em auto; max-height: 70vh }
 .reading :is(ol, ul) { padding-left: 1.4em }
 .reading blockquote { margin: 1.5em 6%; color: var(--muted) }
+.reading aside[role="note"] { margin-block: 1.5em; padding: var(--gutter); background: var(--surface); font: 1rem/1.5 var(--ui) }
+.reading aside[role="note"] > p:first-child { margin-top: 0; font-weight: 600 }
+.reading aside[role="note"] > p:last-child { margin-bottom: 0 }
 .reading pre { overflow: auto; padding: 1em; background: var(--surface); font-size: .85em }
 .reading :is(.meta, .footnotes) { font: .875rem/1.55 var(--ui); color: var(--muted) }
 .reading > .meta { margin-top: 2.5rem }

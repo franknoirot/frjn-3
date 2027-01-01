@@ -95,6 +95,19 @@ export function obsidian(md, notes) {
     return true;
   });
 
+  // Obsidian info callouts are blockquotes with a marker on the first line.
+  md.core.ruler.before("inline", "info-callout", ({ tokens }) => {
+    tokens.forEach((open, i) => {
+      if (open.type !== "blockquote_open" || tokens[i + 1]?.type !== "paragraph_open") return;
+      const first = tokens[i + 2];
+      if (!/^\[!info\](?:\s|$)/i.test(first.content)) return;
+      const close = tokens.find((t, j) => j > i && t.level === open.level && t.type === "blockquote_close");
+      open.tag = close.tag = "aside";
+      open.attrSet("role", "note");
+      first.content = first.content.replace(/^\[!info\][ \t]*/i, "") || "Info";
+    });
+  });
+
   md.core.ruler.after("inline", "vault", ({ tokens, env }) => {
     // The note template already supplies the page heading.
     if (env.kind) for (const block of tokens) if (block.tag === "h1") block.tag = "h2";
