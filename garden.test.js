@@ -1,3 +1,4 @@
+import { articleText } from "./article-text.js";
 import { blueskyPost, blueskyCard } from "./bluesky.js";
 import { documentRecord, records, site } from "./standard.js";
 import test from "node:test";
@@ -93,24 +94,44 @@ test("Standard.site identity survives edits and distinguishes posts published th
   assert.equal(result.uri, documentRecord(post).uri);
   assert.match(result.uri, /\/site\.standard\.document\/[234567a-z]{13}$/);
   assert.notEqual(result.uri, documentRecord(note("other", { created })).uri);
-  assert.equal(result.value.publishedAt, created + "T00:00:00.000Z");
-  assert.equal(result.value.updatedAt, "2025-05-01T00:00:00.000Z");
+  assert.equal(result.value.publishedAt, created + "T12:00:00.000Z");
+  assert.equal(result.value.updatedAt, "2025-05-01T12:00:00.000Z");
   assert.equal(result.value.site, site);
   assert.throws(() => records([post, edited]), /Duplicate/);
 });
 
-test("only Posts and Now supply document metadata, with no note bodies", () => {
-  const all = records([note("2026-12-31", { kind: "now" }), note("book", { kind: "books" })]);
-  assert.equal(all.length, 2);
+test("Posts and Now share readable text and preserve their original record keys", () => {
+  const now = note("2027-01-01", { kind: "now" });
+  now.url = "/now/2027-01-01/";
+  now.textContent = articleText('<p>A <a href="/link">link</a> &amp; <em>emphasis</em>.</p><p>Next.</p>');
+  const post = note("post", { created: "2025-04-12" });
+  post.textContent = articleText('<h2>Code</h2><pre><code>  x &lt; y</code></pre>');
+  const all = records([now, post, note("book", { kind: "books" })]);
+  assert.equal(all.length, 3);
   assert.equal(all[0].uri, site);
-  assert.equal(all[1].value.publishedAt, "2026-12-31T00:00:00.000Z");
-  assert.ok(!("content" in all[1].value));
+  assert.equal(all[0].value.icon.mimeType, "image/jpeg");
+  assert.ok(all[1].uri.endsWith("/3n5yvdafnj55c"));
+  assert.equal(all[1].value.textContent, "A link & emphasis.\n\nNext.");
+  assert.match(all[2].value.textContent, /Code\n\n  x < y/);
+  const date = new Date(all[1].value.publishedAt);
+  assert.equal(date.toLocaleDateString("en-US", { timeZone: "America/New_York" }), "1/1/2027");
+});
+
+test("a prose edit updates the existing AT Protocol document", async () => {
+  const { writesFor } = await import("./standard-sync.js");
+  const post = note("entry", { created: "2025-04-12", kind: "posts" });
+  post.url = "/posts/entry/";
+  const before = documentRecord({ ...post, textContent: "old" });
+  const after = documentRecord({ ...post, textContent: "new" });
+  const [write] = writesFor([after], new Map([[before.uri, before.value]]));
+  assert.equal(write.$type, "com.atproto.repo.applyWrites#update");
+  assert.equal(write.value.textContent, "new");
 });
 
 test("deploy hook publishes only changed site metadata from production main", async t => {
   const { default: hook } = await import("./netlify/functions/deploy-succeeded.mjs");
   const { writesFor } = await import("./standard-sync.js");
-  const all = records([note("2026-12-31", { kind: "now" })]);
+  const all = records([{ ...note("2026-12-31", { kind: "now" }), textContent: "A winter note." }]);
   all[1].value.path = "/now/2026-12-31/";
   const current = new Map(all.map(r => [r.uri, r.value]));
   assert.deepEqual(writesFor(all, current), []);

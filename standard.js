@@ -14,18 +14,30 @@ function uri(type, date, path) {
 
 export const publication = {
   $type: "site.standard.publication", url: "https://franknoirot.co",
+  // Reuse the existing app.bsky.actor.profile avatar blob in this repository.
+  icon: {
+    $type: "blob", mimeType: "image/jpeg", size: 248109,
+    ref: { $link: "bafkreifzfvxg3oewmbaargu74jxzit6tcmqpmt344rp5jm7gr3dzldbhdq" },
+  },
   name: "Frank Noirot", description: "Writings from Brooklyn, a digital garden.",
 };
 export const site = uri(publication.$type, "2027-01-01", publication.url);
 
+// Day-only vault dates would display as yesterday in the Americas at midnight UTC.
+// Keep midnight for the original record keys, independent of display time.
+function timestamp(date) {
+  const iso = new Date(date).toISOString();
+  return typeof date === "string" && date.includes("T") ? iso : iso.replace("T00:", "T12:");
+}
+
 export function documentRecord(note) {
   if (!["posts", "now"].includes(note.kind)) return;
-  const publishedAt = new Date(note.created).toISOString();
-  const value = { $type: "site.standard.document", site, path: note.url, title: note.title, publishedAt };
+  const publishedAt = timestamp(note.created);
+  const value = { $type: "site.standard.document", site, path: note.url, title: note.title, publishedAt, textContent: note.textContent };
   if (note.description) value.description = note.description;
   if (note.terms.length) value.tags = note.terms;
-  if (new Date(note.date) > new Date(publishedAt)) value.updatedAt = new Date(note.date).toISOString();
-  return { uri: uri(value.$type, publishedAt, note.url), value };
+  if (note.date && timestamp(note.date) > publishedAt) value.updatedAt = timestamp(note.date);
+  return { uri: uri(value.$type, note.created, note.url), value };
 }
 
 export function records(notes) {

@@ -1,3 +1,4 @@
+import { articleText } from "./article-text.js";
 import { site, documentRecord, records } from "./standard.js";
 import { bluesky } from "./bluesky.js";
 import { globSync } from "glob";
@@ -58,7 +59,14 @@ export default function (config) {
     cards.clear();
     const items = api.getAll().filter(item => item.data.kind);
     notes = items.map(entry);
-    items.forEach(({ page }, i) => markdown.parse(page.rawInput, { note: notes[i] }));
+    items.forEach(({ page }, i) => {
+      const note = notes[i];
+      const env = { note };
+      const tokens = markdown.parse(page.rawInput, env);
+      if (note.kind === "posts" || note.kind === "now") {
+        note.textContent = articleText(markdown.renderer.render(tokens, markdown.options, env));
+      }
+    });
     await Promise.all(cards.values());
     const time = n => Date.parse(n.date) || 0;
     return weave(notes.sort((a, b) => time(b) - time(a)));

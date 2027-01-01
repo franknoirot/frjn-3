@@ -46,7 +46,7 @@ or labelled, the link stays. Cards refresh on the next build.
 ## Standard.site
 
 Posts and Now entries share one [Standard.site publication](https://standard.site/docs/introduction/).
-Eleventy writes the publication proof, document links and a metadata manifest
+Eleventy writes the publication proof, document links and a full-text manifest
 at `/standard.json`. The publication date and path determine each record key.
 Keep both stable. A rename or date correction needs manual reconciliation.
 
@@ -60,5 +60,9 @@ commit that password or include it in the generated site. Check the
 For a manual check after a build, run `pnpm standard` to compare metadata with the public AT Protocol
 repository. To retry after deployment, use `pnpm standard --publish` with [goat](https://github.com/bluesky-social/goat)
 signed in as franknoirot.co. It checks the live manifest and publication proof
-first, then creates or updates changed records in one batch. It never deletes records or sends
-note bodies.
+first, then creates or updates changed records in one batch. It never deletes records.
+
+Posts and Now include article text from the first Markdown pass, before layout
+and external embeds. Day-only dates use noon UTC for display. Original keys
+still use the unshifted date. The publication icon references the existing
+Bluesky avatar blob in the same repository and stays fixed until changed here.
