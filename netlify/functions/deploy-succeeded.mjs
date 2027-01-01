@@ -11,9 +11,11 @@ async function post(method, body, token) {
   return response.json();
 }
 
-export default async function handler(request) {
+export default async function handler(request, context) {
   const { payload } = await request.json();
-  if (payload.context !== "production" || payload.branch !== "main") return;
+  const target = payload.context ?? context?.deploy?.context;
+  console.log("Standard.site deploy", target, payload.branch, payload.id);
+  if (target !== "production" || (payload.branch && payload.branch !== "main")) return;
   const records = await liveRecords();
   const batch = await plan(records);
   if (!batch.writes.length) return console.log("Standard.site is current");

@@ -138,7 +138,7 @@ test("deploy hook publishes only changed site metadata from production main", as
   t.mock.method(globalThis, "fetch", async (url, options) =>
     url.endsWith("site.standard.publication") ? new Response(site) : fake(url, options));
   replies.push(all, ...pages, {did, accessJwt:"test"}, all, {});
-  await hook(event("production", "main"));
+  await hook(event(undefined, "main"), { deploy: { context: "production" } });
   const writes = calls.filter(c => c.url.endsWith("applyWrites"));
   assert.equal(writes.length, 1);
   assert.equal(writes[0].headers.Authorization, "Bearer test");
