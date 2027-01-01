@@ -1,0 +1,2 @@
+# Preserve Markdown hard breaks and trailing lines from Obsidian.
+public/**/*.md whitespace=-blank-at-eol,-blank-at-eof

@@ -7,10 +7,10 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { schemas, entry, weave, obsidian } from "./garden.js";
 
 export default function (config) {
-  config.setInputDirectory("content/public");
-  config.setIncludesDirectory("../../_includes");
+  config.setInputDirectory("public");
+  config.setIncludesDirectory("../_includes");
   config.addPassthroughCopy({
-    "content/public/_assets": "assets",
+    "public/_assets": "assets",
     "_includes/styles/inter": "styles/inter",
     "_includes/styles/stamp.svg": "styles/stamp.svg",
     "_includes/styles/base.css": "styles/base.css",
@@ -20,6 +20,9 @@ export default function (config) {
     "_includes/search.js": "search.js",
   });
   config.addPlugin(syntaxHighlight);
+  // Mapbox embeds use a public browser token supplied by the host.
+  config.addTransform("mapbox", html => html.replaceAll("access_token=MAPBOX_PUBLIC_TOKEN",
+    "access_token=" + encodeURIComponent(process.env.MAPBOX_PUBLIC_TOKEN || "")));
   config.addGlobalData("schemas", schemas);
   config.addGlobalData("publicationUri", site);
   config.addFilter("documentUri", note => documentRecord(note)?.uri);

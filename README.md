@@ -4,14 +4,18 @@ This is how my website, [franknoirot.co](https://franknoirot.co), is built. It's
 
 ## Running the project
 
-With the private vault checked out at `content/`, run `pnpm install` and `pnpm start`.
+Run `pnpm install` and `pnpm start`.
 Use `pnpm build` to generate `_site/`, `pnpm test` for the garden rules, and
 `pnpm linecount` to count the tracked source.
 
 ## Publishing from Obsidian
 
-Eleventy reads Markdown in registered folders under `content/public/` and copies
-`content/public/_assets/` to `/assets/`. Keep private material outside that tree.
+Garden publish copies reviewed files from Obsidian directly to this repository.
+Only the files in this repository are needed for a build. The private vault and
+its history stay separate. Markdown source and assets here are public.
+
+Eleventy reads Markdown in registered folders under `public/` and copies
+`public/_assets/` to `/assets/`. Keep private material outside that tree.
 The build never writes layouts or data files into the vault. Website-only pages
 live in `pages/`. The vault stays portable.
 
@@ -21,7 +25,7 @@ The registry in [garden.js](garden.js) borrows [Plankton’s](https://github.com
 idea of features contributing to a common result. Eleventy assembles it once per build.
 
 For example, add `walks: { label: "Walks", terms: d => [d.neighborhood] }` to
-`schemas` and put Markdown in `content/public/walks/`. That adds an archive,
+`schemas` and put Markdown in `public/walks/`. That adds an archive,
 navigation, search entries, topics, and connections. Add custom markup in
 `_includes/layouts/note.njk` only if needed. Use `standalone: true` for root-level
 pages without an archive.
