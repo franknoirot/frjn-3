@@ -2,12 +2,13 @@
 layout: layouts/base.njk
 ---
 {% set note = collections.garden | lookup(page.url) %}
-<article class="h-entry">
+<article class="h-entry" data-kind="{{ kind }}">
 {% if kind != 'pages' %}
 <a class="label" href="/{{ kind }}/">← {{ schemas[kind].label }}</a>
-{% if coverImg %}<img src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
+<div class="lead">
+{% if coverImg %}<img class="cover" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
+<div class="title-page">
 <h1 class="p-name">{{ note.title }}</h1>
-{% endif %}
 {% if kind == "books" %}
   <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
   <p class="meta">
@@ -22,10 +23,12 @@ layout: layouts/base.njk
   {% if updated and updated | stamp != created | stamp %} · Last tended {{ updated | stamp }}{% endif %}</p>
 {% elif kind == "projects" %}
   <p>{{ role }} for {{ organization }} · {{ tools }}</p>
-  {% if image %}<img src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
 {% elif kind == "letters" %}
   <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
 {% endif %}
+</div></div>
+{% endif %}
+{% if kind == "projects" and image %}<img src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
 <div class="e-content">{{ content | safe }}</div>
 {% if kind == "now" %}<p>– frank, {{ page.fileSlug }}</p>{% endif %}
 {% if kind == "books" %}

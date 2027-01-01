@@ -53,7 +53,7 @@
 <div class="grid">
 {% if threads %}<svg aria-hidden="true" class="threads"></svg>{% endif %}
 {% for n in notes %}
-  <article class="{{ n.kind }}" data-links="{{ n.connections | join(' ') }}">
+  <article class="{{ n.kind }}" data-kind="{{ n.kind }}" data-links="{{ n.connections | join(' ') }}">
     <div class="summary">
       {% if types[n.kind] %}{{ types[n.kind](n) }}
       {% else %}{{ title(n) }}<small>{{ n.label }} {{ date(n) }}</small>{% endif %}

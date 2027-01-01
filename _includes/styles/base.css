@@ -20,6 +20,7 @@ img { max-width: 100%; max-height: 90vh }
 .summary small { display: block; color: #585c68; font-size: .76rem; margin-block: .3rem }
 .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
 
+:is(.posts, .pages, .now) .title { display: block }
 .posts a { font: bold 1.04rem/1.2 Georgia, serif }
 .posts img { max-height: 4rem }
 
@@ -50,6 +51,8 @@ img { max-width: 100%; max-height: 90vh }
   background: #fffdf6 url(stamp.svg) no-repeat right .35rem top .3rem / 37% auto;
   box-shadow: inset 0 0 0 1px #e7e3d9, 0 1px 2px #0001;
   padding: .7rem;
+}
+.letters a, .h-entry[data-kind="letters"] .lead {
   border-top: 3px solid;
   border-image: repeating-linear-gradient(120deg, #a74641 0 8px, transparent 8px 14px, #43618c 14px 22px, transparent 22px 28px) 3 0 0;
   font: italic 1rem/1.2 Georgia, serif;
@@ -118,4 +121,103 @@ img { max-width: 100%; max-height: 90vh }
     transition: opacity 180ms ease-out, outline-color 160ms, background-color 160ms;
   }
   .threads path { transition: stroke-opacity 160ms, stroke-width 160ms }
+}
+
+/* The open book and letter keep the spine and stationery from the grid. */
+main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem auto; overflow-wrap: anywhere }
+.h-entry:has(.cover), .h-entry[data-kind="letters"] { font: 1.1rem/1.55 Georgia, serif }
+.lead:has(.cover) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1.5rem 0;
+  background: #faf6ec;
+  box-shadow: 0 3px 12px #25190025;
+}
+.cover { width: 100%; height: 100%; object-fit: contain; background: #f5f1e8 }
+.lead:has(.cover) .title-page {
+  background: linear-gradient(90deg, #e8e1d2, #fffdf6 8%, #fffdf6);
+  display: grid;
+  align-content: center;
+  text-align: center;
+  padding: clamp(.75rem, 3vw, 2rem);
+  font-size: clamp(.85rem, 2vw, 1.05rem);
+}
+.title-page h1 { line-height: 1.15; text-wrap: balance }
+.lead:has(.cover) h1 { font-size: clamp(1.2rem, 4vw, 2.1rem) }
+.lead:has(.cover) .meta { font-size: .85em }
+.h-entry[data-kind="letters"] .lead {
+  margin-top: 1.5rem;
+  padding: 1.5rem 20% 1rem 6%;
+  background: #fffdf6 url(stamp.svg) no-repeat 96% 1.5rem / 18%;
+  color: #283f60;
+}
+[data-kind="letters"] h1 { font: italic clamp(1.5rem, 4vw, 2.1rem)/1.2 Georgia, serif }
+[data-kind="letters"] .e-content {
+  display: flow-root;
+  padding: 1rem 6% 2rem;
+  background: linear-gradient(#eee8db, #fffdf6 1.4rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+  ::view-transition-old(entry), ::view-transition-new(entry) {
+    object-fit: none;
+    object-position: left top;
+    height: 100%;
+  }
+  ::view-transition-old(entry) { animation-duration: .16s }
+  ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
+  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
+  ::view-transition-group(binding), ::view-transition-group(envelope) { z-index: 2 }
+  ::view-transition-old(binding), ::view-transition-new(binding),
+  ::view-transition-old(envelope), ::view-transition-new(envelope) {
+    height: 100%;
+    mix-blend-mode: normal;
+    animation: none;
+  }
+
+  /* Turn the cover over the title page, then settle it to the left. */
+  ::view-transition-old(binding), :root:has(.grid)::view-transition-new(binding) {
+    transform-origin: left;
+    animation: turn .62s ease-in both;
+    z-index: 1;
+  }
+  ::view-transition-new(inside), ::view-transition-old(inside) {
+    transform-origin: right;
+    animation: settle .62s ease-out both;
+  }
+  @keyframes turn {
+    0%, 30% { transform: perspective(1200px) rotateY(0) }
+    68%, 100% { transform: perspective(1200px) rotateY(-90deg); filter: brightness(.7) }
+  }
+  @keyframes settle {
+    0%, 68% { transform: perspective(1200px) rotateY(90deg); filter: brightness(.7) }
+    100% { transform: perspective(1200px) rotateY(0) }
+  }
+
+  ::view-transition-old(envelope), :root:has(.grid)::view-transition-new(envelope) {
+    transform-origin: bottom;
+    animation: flap .62s ease-in both;
+    z-index: 1;
+  }
+  ::view-transition-new(paper), ::view-transition-old(paper) {
+    transform-origin: top;
+    animation: unfold .62s ease-out both;
+  }
+  @keyframes flap {
+    0%, 25% { transform: perspective(1000px) rotateX(0) }
+    60%, 100% { transform: perspective(1000px) rotateX(90deg); filter: brightness(.8) }
+  }
+  @keyframes unfold {
+    0%, 60% { transform: perspective(1200px) rotateX(-90deg); filter: brightness(.75) }
+    100% { transform: perspective(1200px) rotateX(0) }
+  }
+  :root:has(.grid)::view-transition-old(binding),
+  :root:has(.grid)::view-transition-old(envelope) { animation: none; z-index: 0 }
+  :root:has(.grid)::view-transition-new(binding),
+  :root:has(.grid)::view-transition-new(envelope),
+  ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
+  :root:has(.grid)::view-transition-group(binding),
+  :root:has(.grid)::view-transition-group(envelope) { animation-delay: .24s; animation-fill-mode: both }
 }

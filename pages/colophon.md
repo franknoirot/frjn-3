@@ -14,6 +14,8 @@ I mostly write my posts in [Obsidian](https://obsidian.md). I respect what they'
 
 The front page puts all the public notes in one grid. A book shows its cover, a project shows its screenshot, and other notes use the first image in the text when there is one. Hover over a note or tab to its link to see what it points to and what points back. Click a line to follow it across the grid, or click the title to read the note.
 
+The book covers and envelopes open with cross-document [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API). The browser skips the animation when reduced motion is on.
+
 ## Tech
 
 The site is built with the [Eleventy](https://www.11ty.dev) static site generator. I use [Netlify](https://www.netlify.com) to host the site and [GitHub](https://github.com) to store the source code. My content is stored in a private repo and vendored in as a Git submodule, and I wrote an adapter plugin between Obsidian and Eleventy.
