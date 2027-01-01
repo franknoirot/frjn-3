@@ -15,9 +15,8 @@
   <a href="{{ n.url }}">
     <span class="title" data-part="entry">{{ n.title }}</span>
     <small>{{ date(n) }}
-      {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+      {% if n.thumbnail %}<span class="thumbnail"><img src="{{ n.thumbnail }}" alt="" loading="lazy"></span>{% endif %}
     </small>
-    {% if n.thumbnail %}<img class="preview" src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
   </a>
 {% endmacro %}
 

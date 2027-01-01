@@ -233,29 +233,45 @@ img { max-width: 100%; max-height: 90vh }
 :is(.posts, .pages, .now) .title { display: block }
 .posts a { display: block }
 .posts small { display: flex; align-items: center; gap: var(--inset); font-weight: normal }
-.posts small img { width: 2rem; height: 1.5rem; object-fit: cover; margin: 0; border-radius: 2px }
-.posts .preview { display: none }
+.thumbnail { flex: none; width: 2rem; height: 1.5rem; anchor-name: --thumb }
+.thumbnail img { width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 2px }
 
 @media (hover: hover) and (pointer: fine) {
-  .posts { position: relative; anchor-scope: --post }
-  .posts a { anchor-name: --post }
+  .connections .grid:has(.posts a:is(:hover, :focus-visible) .thumbnail) { z-index: 1 }
   .posts:is(:hover, :focus-within) { z-index: 1 }
-  .grid:not(:has(.aimed)) .posts a:is(:hover, :focus-visible) .preview {
-    display: block;
-    position: absolute;
-    inset: 100% 0 auto;
-    margin: .875rem auto;
-    max-height: 35vh;
-    pointer-events: none;
-    box-shadow: 0 2px 12px #0003;
-    @supports (anchor-scope: --post) and (position-area: bottom) {
-      position: fixed;
-      inset: auto;
-      position-anchor: --post;
-      position-area: bottom center;
-      position-try-fallbacks: flip-block;
-      max-width: 100cqi;
+  .posts a:has(.thumbnail) {
+    position: relative;
+    anchor-scope: --thumb;
+    /* Flip once the space below the link is smaller than the preview. */
+    @supports (animation-timeline: view()) {
+      animation: preview-side steps(1, end) both;
+      animation-timeline: view(block 0 calc(35vh + .875rem));
+      animation-range: entry-crossing;
     }
+  }
+  @keyframes preview-side {
+    from { --edge: -.875rem; --shift: -100% }
+    to { --edge: calc(100% + .875rem); --shift: 0% }
+  }
+  .thumbnail img {
+    position: absolute;
+    top: 100%;
+    left: anchor(--thumb left);
+    translate: 0 -100%;
+    interpolate-size: allow-keywords;
+    width: 2rem;
+    height: 1.5rem;
+    pointer-events: none;
+  }
+  .grid:not(:has(.aimed)) .posts a:is(:hover, :focus-visible) .thumbnail img {
+    top: var(--edge, calc(100% + .875rem));
+    left: 0;
+    translate: 0 var(--shift, 0%);
+    width: 100%;
+    height: auto;
+    max-height: 35vh;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px #0003);
   }
 }
 
@@ -396,7 +412,10 @@ img { max-width: 100%; max-height: 90vh }
 
 @media (prefers-reduced-motion: no-preference) {
   .books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
-  .posts .preview { animation: arrive var(--feedback) ease-out both }
+  .thumbnail img {
+    transition-property: top, left, translate, width, height;
+    transition-duration: var(--feedback);
+  }
   .threads ~ article { transition: opacity 180ms ease-out, outline-color var(--feedback), background-color var(--feedback) }
   .threads path { transition: stroke-opacity var(--feedback), stroke-width var(--feedback) }
 }
