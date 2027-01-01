@@ -9,24 +9,28 @@ const edges = []
 
 // A filtered-out note ends at its section in the header. Bundle all
 // connections from one card to that section into a single counted path.
-const sections = [...document.querySelectorAll("nav a")].filter(a => a.pathname !== "/")
+const titles = JSON.parse(grid.dataset.titles || "{}")
+const sections = [...document.querySelectorAll("body > header nav a")]
+const totals = new Map(sections.map(link => [link, link.querySelector("sup")?.textContent]))
 for (const card of cards) {
   const targets = new Map()
   for (const url of card.dataset.links.split(" ")) {
     const target = byUrl.get(url) || sections.find(a => url.startsWith(a.pathname))
-    if (target) targets.set(target, (targets.get(target) || 0) + 1)
+    if (!target) continue
+    if (!targets.has(target)) targets.set(target, [])
+    if (titles[url]) targets.get(target).push(titles[url])
   }
-  for (const [other, count] of targets) {
+  for (const [other, names] of targets) {
     if (other.matches("a")) {
       if (!neighbors.has(other)) {
         neighbors.set(other, [])
-        other.append(document.createElement("sup"))
+        other.dataset.thread = ""
       }
       neighbors.get(other).push(card)
     } else if (!neighbors.has(other)) continue
     const path = document.createElementNS(svg.namespaceURI, "path")
     svg.append(path)
-    edges.push({ card, other, path, count })
+    edges.push({ card, other, path, names })
   }
   neighbors.set(card, [...targets.keys()])
 }
@@ -44,6 +48,13 @@ function draw() {
       const end = u - card.offsetWidth / 2
       const depth = Math.min((end - start) / 4, 48)
       return `M${start} ${v + 20} Q${(start + end) / 2} ${v + depth + 20} ${end} ${v + 20}`
+    }
+    // Fan out short header threads so each has room for a pointer.
+    if (other.matches("a")) {
+      const lane = (sections.indexOf(other) + 1) / (sections.length + 1)
+      const end = card.offsetLeft + card.offsetWidth * lane
+      const mid = y + (v - y) * (1 - lane)
+      return `M${x} ${y} C${x} ${mid} ${end} ${mid} ${end} ${v}`
     }
     const mid = (y + v) / 2
     const bend = x === u ? Math.min((v - y) / 8, 90) : 0
@@ -63,14 +74,11 @@ function highlight(card) {
     item.classList.toggle("origin", item === card)
     item.classList.toggle("linked", linked.includes(item))
   }
-  for (const link of sections) {
-    const badge = link.querySelector("sup")
-    if (!badge) continue
-    const count = edges.reduce((sum, e) =>
-      e.other === link && (!card || card === link || card === e.card) ? sum + e.count : sum, 0)
-    badge.textContent = count || ""
-    link.classList.toggle("linked", !!card && !!count)
-    link.title = count ? count + (count === 1 ? " connection" : " connections") : ""
+  const urls = card?.dataset.links?.split(" ")
+  for (const [link, total] of totals) {
+    const count = urls?.filter(url => url.startsWith(link.pathname)).length
+    if (total) link.querySelector("sup").textContent = count ?? total
+    link.classList.toggle("linked", !!count || card === link)
   }
   for (const edge of edges) {
     edge.path.classList.toggle("linked", edge.card === card || edge.other === card)

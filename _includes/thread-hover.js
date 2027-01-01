@@ -2,11 +2,11 @@
 // the notes. A pointer can stop anywhere on the thread and still scroll.
 export function threadHover(grid, edges, highlight) {
   const surface = document.body
-  const endpoint = ".grid article, nav a:has(sup)"
+  const endpoint = ".grid article, nav a[data-thread]"
   const pen = document.createElement("canvas").getContext("2d")
   const hint = document.body.appendChild(document.createElement("span"))
   hint.hidden = true
-  hint.style.cssText = "position:fixed;pointer-events:none;inset-inline:0;margin:auto;width:fit-content;background:Canvas;color:CanvasText;padding:.4em;border:1px solid"
+  hint.className = "thread-hint"
   let origin, routes = [], destination, timer, candidate, aimed
 
   function aim(edge) {
@@ -36,7 +36,8 @@ export function threadHover(grid, edges, highlight) {
 
   function clickable(event) {
     if (event.target.closest("a, input, button, dialog") || event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-    return origin ? hit(event, 6) || hit(event, 16) : hit(event, 10, edges)
+    const paths = origin ? routes : edges
+    return hit(event, 4, paths) || hit(event, origin ? 16 : 10, paths)
   }
 
   // Keep focus on the starting link until click, otherwise focusout
@@ -57,7 +58,15 @@ export function threadHover(grid, edges, highlight) {
     })
   })
 
-  function showDestination() {
+  function showDestination(event) {
+    if (aimed?.names.length && event) {
+      hint.textContent = aimed.names.join("\n")
+      hint.hidden = false
+      const y = event.clientY ?? innerHeight / 2
+      hint.style.top = y < innerHeight / 2 ? y + 18 + "px" : "auto"
+      hint.style.bottom = y < innerHeight / 2 ? "auto" : innerHeight - y + 18 + "px"
+      return
+    }
     if (!destination) return
     const { top, bottom } = destination.getBoundingClientRect()
     hint.hidden = bottom > 0 && top < innerHeight
@@ -65,7 +74,7 @@ export function threadHover(grid, edges, highlight) {
     const above = bottom <= 0
     hint.style.top = above ? "8px" : "auto"
     hint.style.bottom = above ? "auto" : "8px"
-    const title = (above ? "↑ " : "↓ ") + (destination.querySelector(".title")?.textContent.trim() || destination.firstChild.textContent + " · " + destination.title)
+    const title = (above ? "↑ " : "↓ ") + (destination.querySelector(".title")?.textContent.trim() || destination.firstChild.textContent.trim())
     if (hint.textContent !== title) hint.textContent = title
   }
 
@@ -93,18 +102,23 @@ export function threadHover(grid, edges, highlight) {
   surface.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return
     const card = event.target.closest(endpoint)
+    const previous = aimed
     aim(clickable(event))
+    if (previous !== aimed) {
+      hint.hidden = true
+      showDestination(event)
+    }
     const edge = aimed || hit(event, 48)
     const target = edge && otherEnd(edge, event)
     if (target && (!origin || (card !== origin && card !== target))) {
       hover(origin)
       if (destination !== target) {
         destination = target
-        showDestination()
+        showDestination(event)
       }
       return
     }
-    if (!origin || card === origin) {
+    if (!aimed && (!origin || card === origin)) {
       destination = undefined
       hint.hidden = true
     }
@@ -120,6 +134,7 @@ export function threadHover(grid, edges, highlight) {
   surface.addEventListener("focusout", () => activate(null))
   window.addEventListener("scroll", () => {
     aim()
+    hint.hidden = true
     showDestination()
   }, { passive: true })
   window.addEventListener("resize", showDestination)

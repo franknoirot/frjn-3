@@ -49,6 +49,9 @@ export default function (config) {
   config.addFilter("topics", all => [...new Set(all.flatMap(n => n.topics))].sort());
   config.addFilter("tagged", (all, term) => all.filter(n => n.topics.includes(term)));
   config.addFilter("section", (all, kind, count) => all.filter(n => n.kind === kind).slice(0, count));
+  // Only ship titles for the far ends of threads outside this grid.
+  config.addFilter("threadTitles", notes => Object.fromEntries(notes.flatMap(note =>
+    [...note.incoming, ...note.outgoing].filter(n => n.kind !== note.kind).map(n => [n.url, n.title]))));
   config.addFilter("lookup", (all, url) => all.find(n => n.url === url));
   config.addFilter("stamp", date => date && new Date(date).toLocaleDateString("en-US", {
     dateStyle: "medium", timeZone: "UTC",
