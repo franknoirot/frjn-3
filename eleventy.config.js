@@ -1,3 +1,4 @@
+import { bluesky } from "./bluesky.js";
 import { globSync } from "glob";
 import { readFileSync } from "node:fs";
 import footnote from "markdown-it-footnote";
@@ -36,15 +37,18 @@ export default function (config) {
     if (schemas[kind].standalone) data.permalink = "/" + data.page.fileSlug + "/index.html";
   });
 
-  let markdown, notes;
+  let markdown, notes, cards;
   config.amendLibrary("md", md => {
     markdown = md.use(footnote);
     obsidian(md, () => notes);
+    cards = bluesky(md);
   });
-  config.addCollection("garden", api => {
+  config.addCollection("garden", async api => {
+    cards.clear();
     const items = api.getAll().filter(item => item.data.kind);
     notes = items.map(entry);
     items.forEach(({ page }, i) => markdown.parse(page.rawInput, { note: notes[i] }));
+    await Promise.all(cards.values());
     const time = n => Date.parse(n.date) || 0;
     return weave(notes.sort((a, b) => time(b) - time(a)));
   });

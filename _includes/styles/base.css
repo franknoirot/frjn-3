@@ -515,6 +515,21 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 .reading aside[role="note"] { margin-block: 1.5em; padding: var(--gutter); background: var(--surface); font: 1rem/1.5 var(--ui) }
 .reading aside[role="note"] > p:first-child { margin-top: 0; font-weight: 600 }
 .reading aside[role="note"] > p:last-child { margin-bottom: 0 }
+.sky-post {
+  display: block;
+  margin: 1.6em auto;
+  padding: var(--gutter);
+  max-width: 30rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 1rem/1.45 var(--ui);
+  text-decoration: none;
+}
+.sky-post small { color: var(--muted) }
+.sky-post span { display: block; white-space: pre-wrap; margin-block: .6em }
+.sky-post:is(:hover, :focus-visible) small:last-child { color: var(--accent); text-decoration: underline }
+.reading .sky-post img { display: block; margin-bottom: .6em; border-radius: var(--radius) }
 .reading pre { overflow: auto; padding: 1em; background: var(--surface); font-size: .85em }
 .reading :is(.meta, .footnotes) { font: .875rem/1.55 var(--ui); color: var(--muted) }
 .reading > .meta { margin-top: 2.5rem }
@@ -534,7 +549,7 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 .p-summary { margin: .65em 0; font-size: 1.15em; text-wrap: pretty }
 [data-kind="now"] h1 { font-weight: normal; font-style: italic }
 [data-kind="now"] .lead time { font-size: .9rem }
-[data-kind="now"] .e-content img { box-shadow: 0 2px 8px #0002; padding: var(--inset); box-sizing: border-box }
+[data-kind="now"] .e-content img:not(.sky-post img) { box-shadow: 0 2px 8px #0002; padding: var(--inset); box-sizing: border-box }
 [data-kind="projects"] h1 { font-family: var(--ui); letter-spacing: -.035em }
 [data-kind="projects"] .lead p { margin: .3em 0 }
 .project-window {

@@ -56,3 +56,31 @@ test("card thumbnails use public assets and allow an explicit override", () => {
   assert.equal(note("book", { kind: "books", coverImg: "_assets/cover.jpg" }).thumbnail, "/assets/cover.jpg");
   assert.equal(note("app", { kind: "projects", image: "app.jpg", thumbnail: "/assets/small.jpg" }).thumbnail, "/assets/small.jpg");
 });
+
+import { blueskyPost, blueskyCard } from "./bluesky.js";
+
+test("Bluesky embeds resolve handles and fall back for unavailable or labelled posts", async () => {
+  const url = "https://bsky.app/profile/author.test/post/abc";
+  const uri = "at://did:plc:example/app.bsky.feed.post/abc";
+  const posts = [];
+  const request = async path => {
+    assert.equal(new URL(path).origin, "https://public.api.bsky.app");
+    return { ok: true, json: () => path.includes("resolveHandle") ? { did: "did:plc:example" } : { posts } };
+  };
+  assert.equal(await blueskyPost(url, request), undefined);
+  posts.push({ uri, author: { labels: [{ val: "!no-unauthenticated" }] } });
+  assert.equal(await blueskyPost(url, request), undefined);
+  posts[0].author.labels = [];
+  assert.equal(await blueskyPost(url, request), posts[0]);
+});
+
+test("Bluesky cards escape remote text and only load images from the Bluesky CDN", () => {
+  const card = blueskyCard({
+    uri: "at://did:plc:example/app.bsky.feed.post/abc",
+    author: { did: "did:plc:example", handle: "test.example" },
+    record: { text: "<script>", createdAt: "2026-01-01" },
+    embed: { images: [{ thumb: "https://cdn.bsky.app/img/test", alt: "A photo" }, { thumb: "https://other.test" }] },
+  }, s => s.replaceAll("<", "&lt;"));
+  assert.match(card, /alt="A photo"/);
+  assert.doesNotMatch(card, /<script>|other.test/);
+});

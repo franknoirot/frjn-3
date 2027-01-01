@@ -30,3 +30,11 @@ Markdown links and Obsidian links such as `[[analogia|Analogia]]` share a resolv
 Use a folder path when two notes have the same filename. Unresolved wiki links
 render as text. The build uses the same Markdown tokens for backlinks and skips
 code samples. Common ground favors shared neighbors and specific terms.
+
+## Bluesky in Obsidian
+
+Paste a public Bluesky post URL on its own line, or link a phrase in a paragraph
+with `[these words](https://bsky.app/profile/franknoirot.co/post/3n5lxbnrqx22c)`.
+The build adds a linked card with the author, text, date and any photos. Readers
+load photos from Bluesky's CDN. No embed script runs. If the post is unavailable
+or labelled, the link stays. Cards refresh on the next build.
