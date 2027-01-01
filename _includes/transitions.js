@@ -31,17 +31,12 @@ function pair(transition, activation, leaving) {
   const selected = (cardSide ? navigation.currentEntry : other).getState()?.connection
   const linked = cardSide && selected?.path === path && document.querySelectorAll(".connections a")[selected.index]
   const item = (linked || grid?.querySelector(href))?.closest("article")
-  const note = !item && document.querySelector(".h-entry")
-  const kind = (item || note)?.dataset.kind
+  const note = item ? null : document.querySelector(".h-entry")
+  const kind = note?.dataset.kind
+  if (kind === "pages") note.querySelector("img")?.setAttribute("data-part", "portrait")
   const section = path === "/" || path.startsWith("/topics/") || document.querySelector("header [data-category]" + href)
   const parent = note && ((!cardSide && selected?.path === location.pathname) ||
     path === "/" || path === "/" + kind + "/" || document.querySelector(".reading > .meta a" + href))
-  const named = []
-  function name(element, id) {
-    if (!element) return
-    element.style.viewTransitionName = id
-    named.push(element)
-  }
   function visible(element, margin = 0) {
     const { top, bottom } = element.getBoundingClientRect()
     return top < innerHeight + margin && bottom > -margin
@@ -52,34 +47,22 @@ function pair(transition, activation, leaving) {
   const sharedLead = parent && visible(note.querySelector(".lead") || note)
   const root = document.documentElement
   if (scrollY > document.querySelector("header").offsetHeight) root.dataset.scrolled = ""
+  let paired = []
   if (grid && section) {
-    const nearby = [...grid.querySelectorAll("article")].filter(card => visible(card, innerHeight / 2))
-    for (const card of nearby) name(card, "card-" + CSS.escape(card.querySelector("a").pathname))
+    paired = [...grid.querySelectorAll("[data-card]")].filter(c => visible(c, innerHeight / 2))
+    for (const card of paired) card.style.viewTransitionName = card.dataset.card
     root.dataset.motion = "grid"
   } else if (sharedCard || sharedLead) {
-    const page = note || item
+    paired = (item || note).querySelectorAll("[data-part]")
+    for (const part of paired) part.style.viewTransitionName = part.dataset.part
     root.dataset.motion = item ? "card" : "entry"
-    if (kind === "books" && page.querySelector("img")) {
-      name(page.querySelector(note ? ".cover" : "img"), "binding")
-      if (note) name(note.querySelector(".title-page"), "inside")
-    } else if (kind === "letters") {
-      name(page.querySelector(note ? ".lead" : "a"), "envelope")
-      if (note) name(note.querySelector(".e-content"), "paper")
-    } else if (kind === "projects" && page.querySelector("img")) {
-      name(page.querySelector("img"), "window")
-    } else if (kind === "pages") {
-      name(page.querySelector("img"), "portrait")
-    } else {
-      name(page.querySelector(note ? "h1" : ".title"), "entry")
-      if (kind === "now") name(page.querySelector("time"), "date")
-    }
   } else root.dataset.motion = "read"
 
   // A cached grid must be free to pair different cards after Back.
   transition.finished.finally(() => {
     delete root.dataset.motion
     delete root.dataset.scrolled
-    for (const element of named) element.style.removeProperty("view-transition-name")
+    for (const element of paired) element.style.removeProperty("view-transition-name")
   })
 }
 addEventListener("pageswap", event => pair(event.viewTransition, event.activation, true))
