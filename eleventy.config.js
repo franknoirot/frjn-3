@@ -1,4 +1,4 @@
-import { articleText } from "./article-text.js";
+import { articleText, previewDescription } from "./article-text.js";
 import { site, documentRecord, records } from "./standard.js";
 import { bluesky } from "./bluesky.js";
 import { globSync } from "glob";
@@ -64,6 +64,7 @@ export default function (config) {
       const env = { note };
       const tokens = markdown.parse(page.rawInput, env);
       if (note.kind === "posts" || note.kind === "now") {
+        note.description = previewDescription(note.description, tokens);
         note.textContent = articleText(markdown.renderer.render(tokens, markdown.options, env));
       }
     });

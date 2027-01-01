@@ -1,4 +1,4 @@
-import { articleText } from "./article-text.js";
+import { articleText, previewDescription } from "./article-text.js";
 import { blueskyPost, blueskyCard } from "./bluesky.js";
 import { documentRecord, records, site } from "./standard.js";
 import test from "node:test";
@@ -169,4 +169,27 @@ test("deploy hook publishes only changed site metadata from production main", as
   replies.push(all, ...pages, {did, accessJwt:"test"}, [all[0]]);
   await assert.rejects(hook(event("production", "main")), /newer/);
   assert.equal(calls.filter(c => c.url.endsWith("applyWrites")).length, 1);
+});
+
+test("previews prefer authored descriptions and skip headings, photos and link markup", () => {
+  const paragraph = { type: "paragraph_open", level: 0 };
+  const tokens = [
+    { type: "heading_open" }, paragraph, { children: [{ type: "image", content: "cover.jpg" }] },
+    paragraph, { children: [{ type: "text", content: "Look" }, { type: "softbreak" },
+      { type: "link_open" }, { type: "text", content: "here." }, { type: "link_close" }] },
+    paragraph, { children: [{ type: "text", content: "Second paragraph." }] },
+  ];
+  assert.equal(previewDescription("My summary", tokens), "My summary");
+  assert.equal(previewDescription("  ", tokens), "Look here.");
+  assert.equal(previewDescription(null, []), undefined);
+});
+
+test("previews end at a sentence or truncate a long opening sentence at a word", () => {
+  const excerpt = content => previewDescription(null, [
+    { type: "paragraph_open", level: 0 }, { children: [{ type: "text", content }] },
+  ]);
+  const long = "word ".repeat(80);
+  assert.equal(excerpt("Short sentence. Another " + long), "Short sentence.");
+  assert.match(excerpt(long), /word…$/);
+  assert.ok(excerpt(long).length <= 225);
 });
