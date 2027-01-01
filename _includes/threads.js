@@ -36,12 +36,14 @@ function draw() {
   edges.forEach(({ path }, i) => path.setAttribute("d", curves[i]))
 }
 
-let active
+let active, pending
 function highlight(card) {
+  clearTimeout(pending)
   if (active === card) return
   active = card
   const linked = neighbors.get(card) || []
   grid.classList.toggle("following", !!card)
+  grid.classList.toggle("isolated", !!card && !linked.length)
   for (const item of cards) {
     item.classList.toggle("origin", item === card)
     item.classList.toggle("linked", linked.includes(item))
@@ -51,11 +53,20 @@ function highlight(card) {
   }
 }
 
+// Give the pointer time to cross a gutter without lighting up the entire
+// grid. Keyboard focus takes effect immediately and cancels pending hover.
+function hover(card) {
+  clearTimeout(pending)
+  pending = setTimeout(() => highlight(card ?? grid.querySelector("article:focus-within")), card ? 110 : 170)
+}
+
 for (const card of cards) {
   card.onpointerenter = event => {
-    if (event.pointerType !== "touch") highlight(card)
+    if (event.pointerType !== "touch") hover(card)
   }
-  card.onpointerleave = () => highlight(grid.querySelector("article:focus-within"))
+  card.onpointerleave = event => {
+    if (event.pointerType !== "touch") hover(null)
+  }
   card.addEventListener("focusin", () => highlight(card))
   card.addEventListener("focusout", () => highlight(null))
 }

@@ -22,8 +22,17 @@ img { max-width: 100%; max-height: 90vh }
   stroke: #0000ee;
   stroke-opacity: .065;
 }
-.following article:not(.origin, .linked) { opacity: .25 }
-.following article:is(.origin, .linked) { outline: 1px solid #0000ee; outline-offset: 4px; background: white }
-.following article.origin { outline-width: 3px }
-.following path:not(.linked) { stroke-opacity: .015 }
-.following path.linked { stroke-opacity: .6; stroke-width: 2 }
+.threads ~ article { outline: 1px solid transparent; outline-offset: 4px }
+.following article:not(.origin, .linked) { opacity: .52 }
+.following.isolated article:not(.origin) { opacity: .8 }
+.following article:is(.origin, .linked) { outline-color: #0000ee80; background-color: white }
+.following article.origin { outline-color: #0000ee; outline-width: 2px }
+.following path:not(.linked) { stroke-opacity: .025 }
+.following path.linked { stroke-opacity: .45; stroke-width: 1.5 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .threads ~ article {
+    transition: opacity 180ms ease-out, outline-color 160ms, background-color 160ms;
+  }
+  .threads path { transition: stroke-opacity 160ms, stroke-width 160ms }
+}
