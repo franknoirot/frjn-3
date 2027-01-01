@@ -203,6 +203,8 @@ img { max-width: 100%; max-height: 90vh }
   box-shadow: 0 2px 12px #0002;
   border-radius: .4rem;
 }
+.threads.raised { z-index: 2 }
+.grid:has(.aimed) .books:hover img + .caption { opacity: 0 }
 .threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -3,6 +3,10 @@
 export function threadHover(grid, edges, highlight) {
   const surface = document.body
   const endpoint = ".grid article, nav a[data-thread]"
+  // Paint just the aimed path above intervening cards. Keep the rest behind them.
+  const threads = grid.querySelector(".threads")
+  const raised = grid.appendChild(threads.cloneNode(false))
+  raised.classList.add("raised")
   const pen = document.createElement("canvas").getContext("2d")
   const hint = document.body.appendChild(document.createElement("span"))
   hint.hidden = true
@@ -11,8 +15,10 @@ export function threadHover(grid, edges, highlight) {
 
   function aim(edge) {
     if (aimed === edge) return
+    if (aimed) threads.append(aimed.path)
     aimed?.path.classList.remove("aimed")
     aimed = edge
+    if (aimed) raised.append(aimed.path)
     aimed?.path.classList.add("aimed")
     surface.style.cursor = edge ? "pointer" : ""
   }
@@ -35,9 +41,19 @@ export function threadHover(grid, edges, highlight) {
   }
 
   function clickable(event) {
-    if (event.target.closest("a, input, button, dialog") || event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (event.target.closest("input, button, dialog")) return
+    const link = event.target.closest("a")
+    const card = link?.closest(".grid article")
+    // Only an active thread can take precedence over another card's link.
+    // Preserve endpoint links, keyboard activation and ordinary taps.
+    if (link && (!origin || !card || card === origin)) return
+    if (link && (event.pointerType === "touch" || (event.type === "click" && !event.detail))) return
     const paths = origin ? routes : edges
-    return hit(event, 4, paths) || hit(event, origin ? 16 : 10, paths)
+    const edge = hit(event, 4, paths) || hit(event, origin ? 16 : 10, paths)
+    if (card && (edge?.card === card || edge?.other === card)) return
+    if (link && event.type !== "pointermove" && edge !== aimed) return
+    return edge
   }
 
   // Keep focus on the starting link until click, otherwise focusout
@@ -48,6 +64,7 @@ export function threadHover(grid, edges, highlight) {
   surface.addEventListener("click", event => {
     const edge = clickable(event)
     if (!edge) return
+    event.preventDefault()
     if (edge.other.hasAttribute("data-category")) {
       const url = new URL(edge.other.href)
       url.searchParams.set("from", edge.card.querySelector("a").pathname)
