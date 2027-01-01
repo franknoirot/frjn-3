@@ -1,33 +1,48 @@
-{% macro card(n, details="") %}
-<article data-links="{{ n.connections | join(' ') }}">
+{% macro title(n) %}
   <a href="{{ n.url }}">
-    {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy"><br>{% endif %}
-    {{ n.title }}
-  </a><br>
-  <small>
-    {{ n.label }}{% if n.date %} · <time>{{ n.date | stamp }}</time>{% endif %}
-    {% if details %}<br>{{ details }}{% endif %}
-  </small>
-</article>
+    {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+    <span>{{ n.title }}</span>
+  </a>
+{% endmacro %}
+
+{% macro date(n) %}
+  {% if n.date %}<time>{{ n.date | stamp }}</time>{% endif %}
 {% endmacro %}
 
 {% macro posts(n) %}
-  {{ card(n, [n.category | capitalize, n.stage] | select | join(" · ")) }}
+  <small>Post · {{ n.category | capitalize }}</small>
+  {{ title(n) }}
+  <small>{{ date(n) }} · {{ n.stage }}</small>
 {% endmacro %}
+
 {% macro books(n) %}
-  {{ card(n, [n.author, n.year] | select | join(" · ")) }}
+  {{ title(n) }}
+  <small>{{ n.author }}</small>
+  <small>Book{% if n.year %} · {{ n.year }}{% endif %}</small>
+  <small class="extra">Updated {{ date(n) }}</small>
 {% endmacro %}
+
 {% macro projects(n) %}
-  {{ card(n, [n.organization, n.role] | select | join(" · ")) }}
+  {{ title(n) }}
+  <small>Project · {{ n.organization }}</small>
+  <small>{{ n.role }} · {{ date(n) }}</small>
 {% endmacro %}
+
 {% macro letters(n) %}
-  {{ card(n, ("To " + n.to) if n.subject else "") }}
+  <small>Letter<br>{{ date(n) }}</small>
+  {{ title(n) }}
+  {% if n.subject %}<small>To {{ n.to }}</small>{% endif %}
 {% endmacro %}
+
 {% macro now(n) %}
-  {{ card(n, n.outgoing.length + (" link" if n.outgoing.length == 1 else " links")) }}
+  <small>Now · {{ date(n) }}</small>
+  {{ title(n) }}
+  {% if n.outgoing.length %}<small>{{ n.outgoing.length }} {{ "link" if n.outgoing.length == 1 else "links" }}</small>{% endif %}
 {% endmacro %}
+
 {% macro pages(n) %}
-  {{ card(n, n.description) }}
+  {{ title(n) }}
+  <small>{{ n.description }}</small>
 {% endmacro %}
 
 {% macro grid(notes, threads=false) %}
@@ -35,7 +50,12 @@
 <div class="grid">
 {% if threads %}<svg aria-hidden="true" class="threads"></svg>{% endif %}
 {% for n in notes %}
-  {% if types[n.kind] %}{{ types[n.kind](n) }}{% else %}{{ card(n) }}{% endif %}
+  <article class="{{ n.kind }}" data-links="{{ n.connections | join(' ') }}">
+    <div class="summary">
+      {% if types[n.kind] %}{{ types[n.kind](n) }}
+      {% else %}{{ title(n) }}<small>{{ n.label }} {{ date(n) }}</small>{% endif %}
+    </div>
+  </article>
 {% endfor %}
 </div>
 {% endmacro %}
