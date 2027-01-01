@@ -24,10 +24,11 @@ img { max-width: 100%; max-height: 90vh }
 .posts a { font: bold 1.04rem/1.2 Georgia, serif }
 .posts img { max-height: 4rem }
 
-/* The caption shares the cover’s footprint, keeping the thread endpoints still. */
+/* Keep captions out of the grid so revealing one never moves a thread. */
+.books { position: relative; anchor-scope: --book }
+.books:is(:hover, :focus-within) { z-index: 1 }
 .books a { display: grid; justify-items: center; font-size: .93rem }
 .books img {
-  grid-area: 1 / 1;
   height: 8.5rem;
   max-height: none;
   border-radius: 1px 3px 3px 1px;
@@ -35,16 +36,37 @@ img { max-width: 100%; max-height: 90vh }
   margin: 0;
 }
 .books .caption {
-  grid-area: 1 / 1;
-  align-self: end;
   text-align: center;
   text-wrap: balance;
-  padding: .6rem .3rem 0;
-  background: #fffffff5;
 }
-.books small { font-weight: normal }
-.books img + .caption { opacity: 0 }
-.books:is(:hover, :focus-within) .caption { opacity: 1 }
+.books img + .caption {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  margin-block: .55rem;
+  padding: .55rem;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+  pointer-events: none;
+  opacity: 0;
+}
+.books:is(:hover, :focus-within) img + .caption {
+  inset: 100% 0 auto;
+  opacity: 1;
+}
+@supports (anchor-scope: --book) and (position-area: bottom) {
+  .books a { anchor-name: --book }
+  .books:is(:hover, :focus-within) img + .caption {
+    position: fixed;
+    inset: auto;
+    position-anchor: --book;
+    position-area: bottom center;
+    position-try-fallbacks: flip-block;
+    width: 100cqi;
+    box-sizing: border-box;
+  }
+}
+.books small { font-weight: normal; margin-bottom: 0 }
 
 .letters a {
   display: block;
@@ -116,7 +138,7 @@ img { max-width: 100%; max-height: 90vh }
 .threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .books .caption { transition: opacity 140ms }
+  .books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
   .threads ~ article {
     transition: opacity 180ms ease-out, outline-color 160ms, background-color 160ms;
   }
