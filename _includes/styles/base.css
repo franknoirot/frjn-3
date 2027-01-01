@@ -226,12 +226,38 @@ img { max-width: 100%; max-height: 90vh }
 }
 .summary a { color: var(--ink); text-decoration: none; font-weight: 540 }
 .grid:not(.following) .summary a:focus-visible { outline: var(--focus); outline-offset: 2px }
-:is(.posts, .projects, .pages) a:hover span { text-decoration: underline; text-underline-offset: .15em }
+:is(.posts, .projects, .pages) a:hover .title { text-decoration: underline; text-underline-offset: .15em }
 .summary small { display: block; color: var(--muted); font-size: .76rem; margin-block: .3rem }
 .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
 
 :is(.posts, .pages, .now) .title { display: block }
-.posts img { max-height: 4rem }
+.posts a { display: block }
+.posts small { display: flex; align-items: center; gap: var(--inset); font-weight: normal }
+.posts small img { width: 2rem; height: 1.5rem; object-fit: cover; margin: 0; border-radius: 2px }
+.posts .preview { display: none }
+
+@media (hover: hover) and (pointer: fine) {
+  .posts { position: relative; anchor-scope: --post }
+  .posts a { anchor-name: --post }
+  .posts:is(:hover, :focus-within) { z-index: 1 }
+  .grid:not(:has(.aimed)) .posts a:is(:hover, :focus-visible) .preview {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto;
+    margin: .875rem auto;
+    max-height: 35vh;
+    pointer-events: none;
+    box-shadow: 0 2px 12px #0003;
+    @supports (anchor-scope: --post) and (position-area: bottom) {
+      position: fixed;
+      inset: auto;
+      position-anchor: --post;
+      position-area: bottom center;
+      position-try-fallbacks: flip-block;
+      max-width: 100cqi;
+    }
+  }
+}
 
 /* Keep captions out of the grid so revealing one never moves a thread. */
 .books { position: relative; anchor-scope: --book }
@@ -316,14 +342,12 @@ img { max-width: 100%; max-height: 90vh }
 .pages img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
 
 @container note (min-width: 11rem) {
-  .posts img { float: right; max-width: 29%; max-height: 5rem; margin: .15rem 0 .3rem .45rem }
   .pages img { float: left; max-width: 36%; margin: 0 .65rem .35rem 0 }
 }
 @container note (min-width: 14rem) {
   .books img { height: 11rem }
   .posts a { font-size: 1.125rem }
   .now a { font-size: 1.25rem }
-  .posts img { max-width: 34%; max-height: 6.5rem }
   .projects img { max-height: 9rem }
   .letters a { padding: 1rem; font-size: 1.2rem }
   .now img { aspect-ratio: 1.8 }
@@ -372,6 +396,7 @@ img { max-width: 100%; max-height: 90vh }
 
 @media (prefers-reduced-motion: no-preference) {
   .books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
+  .posts .preview { animation: arrive var(--feedback) ease-out both }
   .threads ~ article { transition: opacity 180ms ease-out, outline-color var(--feedback), background-color var(--feedback) }
   .threads path { transition: stroke-opacity var(--feedback), stroke-width var(--feedback) }
 }
