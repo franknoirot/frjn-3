@@ -48,6 +48,12 @@ export function threadHover(grid, edges, highlight) {
   surface.addEventListener("click", event => {
     const edge = clickable(event)
     if (!edge) return
+    if (edge.other.hasAttribute("data-category")) {
+      const url = new URL(edge.other.href)
+      url.searchParams.set("from", edge.card.querySelector("a").pathname)
+      location.assign(url)
+      return
+    }
     const target = otherEnd(edge, event)
     const link = target.matches("a") ? target : target.querySelector("a")
     link.focus({ preventScroll: true })
@@ -85,8 +91,7 @@ export function threadHover(grid, edges, highlight) {
     hint.hidden = true
     if (card === origin) return
     origin = card
-    routes = edges.filter(e => e.card === card || e.other === card)
-    highlight(card)
+    routes = highlight(card)
   }
 
   // Crossing a gap briefly shouldn't reset the whole grid.

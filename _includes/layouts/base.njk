@@ -24,7 +24,7 @@
     {% endif %}
     <nav>
       {% for key in archives %}
-        <a href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }} <sup>{{ garden | section(key) | length }}</sup></a>
+        <a data-category href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }} <sup>{{ garden | section(key) | length }}</sup></a>
       {% endfor %}
       <a href="/about/" {% if page.url == "/about/" %}aria-current="page"{% endif %}>About</a>
     </nav>

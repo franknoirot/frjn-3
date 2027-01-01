@@ -66,28 +66,40 @@ function draw() {
   })
 }
 
+// A category thread carries its source URL. Backlinks give us the entire
+// landing group in grid order, even if the notes have since been reordered.
+const from = new URLSearchParams(location.search).get("from")
+const matches = from && titles[from] ? cards.filter(item => item.dataset.links.split(" ").includes(from)) : []
+let landing = matches.length > 0
+
 function highlight(card) {
-  const linked = neighbors.get(card) || []
+  if (card !== matches[0]) landing = false
+  const linked = landing ? matches : neighbors.get(card) || []
   grid.classList.toggle("following", !!card)
   grid.classList.toggle("isolated", !!card && !linked.length)
   for (const item of cards) {
     item.classList.toggle("origin", item === card)
     item.classList.toggle("linked", linked.includes(item))
   }
-  const urls = card?.dataset.links?.split(" ")
+  const urls = landing ? [from] : card?.dataset.links?.split(" ")
   for (const [link, total] of totals) {
     const count = urls?.filter(url => url.startsWith(link.pathname)).length
     if (total) link.querySelector("sup").textContent = count ?? total
     link.classList.toggle("linked", !!count || card === link)
   }
-  for (const edge of edges) {
-    edge.path.classList.toggle("linked", edge.card === card || edge.other === card)
-  }
+  const routes = edges.filter(edge => landing
+    ? matches.includes(edge.card) && edge.other.hasAttribute("data-category") && from.startsWith(edge.other.pathname)
+    : edge.card === card || edge.other === card)
+  for (const edge of edges) edge.path.classList.toggle("linked", routes.includes(edge))
+  return routes
 }
 
-highlight()
 threadHover(grid, edges, highlight)
 draw()
+if (landing) {
+  matches[0].querySelector("a").focus({ preventScroll: true })
+  matches[0].scrollIntoView({ block: "center" })
+}
 if (window.ResizeObserver) {
   const observer = new ResizeObserver(draw)
   observer.observe(grid)
