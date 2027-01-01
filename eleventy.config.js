@@ -2,7 +2,7 @@ import { globSync } from "glob";
 import { readFileSync } from "node:fs";
 import footnote from "markdown-it-footnote";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
-import { schemas, entry, connections, obsidian } from "./garden.js";
+import { schemas, entry, weave, obsidian } from "./garden.js";
 
 export default function (config) {
   config.setInputDirectory("content/public");
@@ -17,13 +17,15 @@ export default function (config) {
   config.addGlobalData("archives", Object.keys(schemas).filter(k => !schemas[k].standalone));
   config.addGlobalData("layout", "layouts/base.njk");
   config.addWatchTarget("pages", { resetConfig: true });
-  for (const name of globSync("*.{njk,md}", { cwd: "pages" })) {
+  const pages = globSync("*.{njk,md}", { cwd: "pages" });
+  for (const name of pages) {
     config.addTemplate(name, readFileSync("pages/" + name, "utf8"));
   }
 
   config.addPreprocessor("schema", "md", data => {
+    if (pages.includes(data.page.filePathStem.slice(1) + ".md")) return;
     const kind = data.page.filePathStem.split("/")[1];
-    if (!Object.hasOwn(schemas, kind)) return kind === "colophon" ? undefined : false;
+    if (!Object.hasOwn(schemas, kind)) return false;
     data.kind = kind;
     data.layout = "layouts/note.njk";
     if (schemas[kind].standalone) data.permalink = "/" + data.page.fileSlug + "/index.html";
@@ -39,9 +41,10 @@ export default function (config) {
     notes = items.map(entry);
     items.forEach(({ page }, i) => markdown.parse(page.rawInput, { targets: notes[i].links }));
     const time = n => Date.parse(n.date) || 0;
-    return notes.sort((a,b) => time(b) - time(a));
+    return weave(notes.sort((a, b) => time(b) - time(a)));
   });
-  config.addFilter("connections", connections);
+  config.addFilter("topics", all => [...new Set(all.flatMap(n => n.topics))].sort());
+  config.addFilter("tagged", (all, term) => all.filter(n => n.topics.includes(term)));
   config.addFilter("section", (all, kind, count) => all.filter(n => n.kind === kind).slice(0, count));
   config.addFilter("lookup", (all, url) => all.find(n => n.url === url));
   config.addFilter("stamp", date => date && new Date(date).toLocaleDateString("en-US", {

@@ -1,6 +1,5 @@
 ---
 layout: layouts/base.njk
-wrapper: prose
 ---
 {% from "components/list.njk" import cover %}
 {% set note = collections.garden | lookup(page.url) %}
@@ -35,13 +34,17 @@ wrapper: prose
   {% include "components/citation.njk" %}
 {% endif %}
 </article>
-{% set links = collections.garden | connections(note) %}
-{% for label, group in {"Linked here": links.outgoing, "Backlinks": links.incoming, "Common ground": links.related} %}
+{% if note.topics.length %}
+<p class="meta">Filed under
+  {% for term in note.topics %}<a href="/topics/#{{ term | slugify }}">{{ term }}</a>{{ ", " if not loop.last }}{% endfor %}
+</p>
+{% endif %}
+{% for label, group in {"Linked here": note.outgoing, "Backlinks": note.incoming, "Common ground": note.related} %}
 {% if group.length %}
 <section class="connections">
   <h2>{{ label }}</h2>
   {% for n in group %}
-    <a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.shared or n.date %} · {{ (n.shared | join(", ")) if n.shared else (n.date | stamp) }}{% endif %}</small></a>
+    <a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.reason or n.date %} · {{ n.reason or (n.date | stamp) }}{% endif %}</small></a>
   {% endfor %}
 </section>
 {% endif %}

@@ -1,9 +1,11 @@
 // Each public folder contributes its label and the fields readers can follow.
 // The same entries drive archives, search, and both directions of a link.
+const split = value => [value].flat().filter(Boolean).flatMap(text => text.split(/,\s*/));
+
 export const schemas = {
   posts: { label: "Posts", terms: d => [d.category] },
   books: { label: "Books", terms: d => [d.author, d.editor, d.category] },
-  projects: { label: "Projects", terms: d => [d.organization, d.tools] },
+  projects: { label: "Projects", terms: d => [d.organization, ...split(d.tools)] },
   letters: { label: "Letters", terms: d => [d.to] },
   now: { label: "Now" },
   pages: { label: "Pages", standalone: true },
@@ -12,25 +14,42 @@ export const schemas = {
 export function entry({ data, url, page }) {
   const { kind, title, subject, updated, created, date, tags } = data;
   const fields = schemas[kind].terms?.(data) ?? [];
-  const terms = [...fields, tags].flat().filter(Boolean)
-    .flatMap(value => value.split(/,\s*/)).map(s => s.trim().toLowerCase()).filter(Boolean);
+  const terms = [...fields, ...split(tags)].flat().filter(Boolean)
+    .map(s => s.trim().toLowerCase()).filter(t => t && !["book", "post"].includes(t));
   return {
     kind, url, slug: page.fileSlug, title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
     date: updated || created || (kind === "now" ? page.fileSlug : date),
     terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
     cover: data.coverImg, author: data.author || data.editor, image: data.image,
-    to: data.to, links: new Set(),
+    organization: data.organization, to: data.to, links: new Set(),
   };
 }
 
-export function connections(notes, note) {
-  const others = notes.filter(n => n.url !== note.url);
-  const outgoing = others.filter(n => note.links.has(n.url));
-  const incoming = others.filter(n => n.links.has(note.url));
-  const related = others.filter(n => !incoming.includes(n) && !outgoing.includes(n))
-    .map(n => ({ ...n, shared: n.terms.filter(t => note.terms.includes(t)) }))
-    .filter(n => n.shared.length).sort((a,b) => b.shared.length - a.shared.length).slice(0, 3);
-  return { outgoing, incoming, related };
+// A shared neighbor is a two-link path through the garden. Among topic
+// matches, a specific tool or author carries more weight than a genre.
+export function weave(notes) {
+  const topics = new Map();
+  const neighbors = new Map();
+  for (const note of notes) {
+    for (const term of note.terms) {
+      if (!topics.has(term)) topics.set(term, []);
+      topics.get(term).push(note);
+    }
+    neighbors.set(note, new Set(notes.filter(n => n !== note && (note.links.has(n.url) || n.links.has(note.url)))));
+  }
+  return notes.map(note => {
+    const direct = [...neighbors.get(note)];
+    const outgoing = direct.filter(n => note.links.has(n.url));
+    const incoming = direct.filter(n => n.links.has(note.url));
+    const related = notes.filter(n => n !== note && !neighbors.get(note).has(n)).map(n => {
+      const via = direct.find(other => neighbors.get(n).has(other));
+      const shared = note.terms.filter(t => n.terms.includes(t));
+      const score = shared.reduce((sum, t) => sum + 1 / topics.get(t).length, via ? 1 : 0);
+      return { title: n.title, kind: n.kind, url: n.url, score,
+        reason: via ? "via " + via.title : shared.join(", ") };
+    }).filter(n => n.score).sort((a, b) => b.score - a.score).slice(0, 3);
+    return { ...note, outgoing, incoming, related, topics: note.terms.filter(t => topics.get(t).length > 1) };
+  });
 }
 
 // Resolve only public, unambiguous names. Both passes use Markdown tokens

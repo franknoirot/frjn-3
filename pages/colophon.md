@@ -13,11 +13,15 @@ I mostly write my posts in [Obsidian](https://obsidian.md). I respect what they'
 
 ## Design
 
-Bare bones HTML templates and CSS, with a few theming CSS variables at least. The font is the Overpass font by Delve Withrington via [Nerd Fonts](https://www.programmingfonts.org/#overpass).
+The Brooklyn Bridge on the front page is drawn in SVG. The text is set in Georgia and the labels in Overpass by Delve Withrington via [Nerd Fonts](https://www.programmingfonts.org/#overpass).
 
 ## Tech
 
 The site is built with the [Eleventy](https://www.11ty.dev) static site generator. I use [Netlify](https://www.netlify.com) to host the site and [GitHub](https://github.com) to store the source code. My content is stored in a private repo and vendored in as a Git submodule, and I wrote an adapter plugin between Obsidian and Eleventy.
+
+Follow a link to [the post about the first 954 lines](/posts/925-lines-of-code/), for example. The backlinks at the bottom show which notes point to it. The [topic index](/topics/) picks up other connections from the notes’ tags, authors, and tools.
+
+The [search page](/search/) is a long list of links. A little JavaScript lets you filter the list and open it from any page with ⌘K or Ctrl K.
 
 ## History
 

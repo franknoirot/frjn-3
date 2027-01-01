@@ -25,7 +25,7 @@
       Search <kbd hidden>⌘ K</kbd>
     </a>
   </header>
-  <main id="main" class="{{ wrapper }}">{{ content | safe }}</main>
-  <footer><a href="/">© Frank Noirot</a> <a href="/colophon/">Colophon</a> <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a></footer>
+  <main id="main" class="{{ 'prose' if current else wrapper }}">{{ content | safe }}</main>
+  <footer><a href="/">© Frank Noirot</a> <a href="/topics/">Topics</a> <a href="/colophon/">Colophon</a> <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a></footer>
 </body>
 </html>

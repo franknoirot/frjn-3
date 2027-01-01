@@ -111,7 +111,7 @@ input { width: 100%; position: sticky; top: 0 }
 @media (max-width: 760px) {
   header { flex-wrap: wrap; padding: 1rem 0 }
   kbd { display: none }
-  nav { order: 3; width: 100%; justify-content: space-between; gap: .25rem; font-size: .94rem }
+  nav { flex-wrap: wrap; order: 3; width: 100%; justify-content: space-between; gap: .25rem; font-size: .94rem }
   .intro, .columns { display: block }
   .intro { padding: 2rem 0 1rem }
   .city { display: block; max-width: 30rem; margin: 1.5rem auto 0 }
@@ -119,5 +119,5 @@ input { width: 100%; position: sticky; top: 0 }
   time, small { font-size: .82rem }
   .stage { width: 1.55rem }
   .shelf { grid-template-columns: repeat(2, 1fr) }
-  footer { gap: 1rem; font-size: .9rem }
+  footer { flex-wrap: wrap; gap: .75rem; font-size: .9rem }
 }

@@ -5,6 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "test": "node --test garden.test.js",
     "build": "eleventy",
     "build-nocolor": "cross-env NODE_DISABLE_COLORS=1 eleventy",
     "start": "eleventy --serve --quiet",

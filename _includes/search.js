@@ -19,6 +19,7 @@ function activate(list) {
     if (event.key === "Enter") list.querySelector("a:not([hidden])")?.click()
   }
   input.focus()
+  input.select()
 }
 
 if (index) activate(index)
@@ -50,7 +51,7 @@ if (!navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
 document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key === "k") {
     event.preventDefault()
-    if (index) index.querySelector("input").select()
+    if (index) activate(index)
     else trigger.click()
   }
 })

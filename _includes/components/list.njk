@@ -1,5 +1,5 @@
 {% macro cover(n) %}
-<img class="cover" src="/assets/{{ n.cover }}" loading="lazy" alt="{{ n.title }}" style="view-transition-name:cover-{{ n.slug }}">
+<img class="cover" src="/assets/{{ n.cover }}" loading="lazy" alt="{{ n.title }}" title="{{ n.title }} · {{ n.author }}" style="view-transition-name:cover-{{ n.slug }}">
 {% endmacro %}
 
 {% macro rows(notes, shelf=false) %}
@@ -14,7 +14,7 @@
       <span style="view-transition-name:title-{{ n.kind }}-{{ n.slug }}">{{ n.title }}</span>
       {% if n.author %}<small>{{ n.author }}</small>
       {% elif n.to and n.title != 'Letter to ' + n.to %}<small>To {{ n.to }}</small>
-      {% elif n.image %}<small>{{ n.terms[0] | capitalize }}</small>
+      {% elif n.image %}<small>{{ n.organization }}</small>
       {% elif n.stage %}<small>{{ n.category | capitalize }}</small>{% endif %}
     </span>
     {% if n.date and not shelf %}<time>{{ n.date | stamp }}</time>{% endif %}
