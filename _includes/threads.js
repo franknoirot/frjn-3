@@ -1,3 +1,5 @@
+import { threadHover } from "./thread-hover.js"
+
 const svg = document.querySelector(".threads")
 const grid = svg.parentElement
 const cards = [...grid.querySelectorAll("article")]
@@ -33,14 +35,13 @@ function draw() {
     const bend = x === u ? Math.min((v - y) / 8, 90) : 0
     return `M${x} ${y} C${x + bend} ${mid} ${u + bend} ${mid} ${u} ${v}`
   })
-  edges.forEach(({ path }, i) => path.setAttribute("d", curves[i]))
+  edges.forEach((edge, i) => {
+    edge.path.setAttribute("d", curves[i])
+    edge.curve = new Path2D(curves[i])
+  })
 }
 
-let active, pending
 function highlight(card) {
-  clearTimeout(pending)
-  if (active === card) return
-  active = card
   const linked = neighbors.get(card) || []
   grid.classList.toggle("following", !!card)
   grid.classList.toggle("isolated", !!card && !linked.length)
@@ -53,24 +54,7 @@ function highlight(card) {
   }
 }
 
-// Give the pointer time to cross a gutter without lighting up the entire
-// grid. Keyboard focus takes effect immediately and cancels pending hover.
-function hover(card) {
-  clearTimeout(pending)
-  pending = setTimeout(() => highlight(card ?? grid.querySelector("article:focus-within")), card ? 110 : 170)
-}
-
-for (const card of cards) {
-  card.onpointerenter = event => {
-    if (event.pointerType !== "touch") hover(card)
-  }
-  card.onpointerleave = event => {
-    if (event.pointerType !== "touch") hover(null)
-  }
-  card.addEventListener("focusin", () => highlight(card))
-  card.addEventListener("focusout", () => highlight(null))
-}
-
+threadHover(grid, edges, highlight)
 draw()
 if (window.ResizeObserver) {
   const observer = new ResizeObserver(draw)

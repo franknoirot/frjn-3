@@ -10,6 +10,7 @@ export default function (config) {
   config.addPassthroughCopy({
     "content/public/_assets": "assets",
     "_includes/styles/base.css": "styles/base.css",
+    "_includes/thread-hover.js": "thread-hover.js",
     "_includes/threads.js": "threads.js",
     "_includes/search.js": "search.js",
   });
