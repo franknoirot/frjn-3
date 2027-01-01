@@ -13,8 +13,9 @@ function pair(transition, url) {
   const page = note || item
   const kind = page?.dataset.kind
   const grid = document.querySelector(".grid")
-  const filter = grid && (path === "/" || document.querySelector(`[data-category][href="${CSS.escape(path)}"]`))
-  if (!filter && (!kind || (note && path !== "/" && path !== "/" + kind + "/"))) return skip()
+  const section = path === "/" || document.querySelector(`header nav a[href="${CSS.escape(path)}"]`)
+  const filter = grid && section && !item
+  if (!filter && !item && !(note && section)) return skip()
 
   const named = []
   function name(element, id) {
@@ -30,7 +31,6 @@ function pair(transition, url) {
       return top < innerHeight * 1.5 && bottom > -innerHeight / 2
     })
     for (const card of nearby) name(card, "card-" + CSS.escape(card.querySelector("a").pathname))
-    name(document.querySelector("body > header > :first-child"), "heading-" + CSS.escape(location.pathname))
     document.documentElement.dataset.gridChange = ""
   } else if (kind === "books") {
     name(page.querySelector(note ? ".cover" : "img"), "binding")

@@ -16,13 +16,15 @@
 <body>
   <header>
     {% if page.url == "/" %}
-    <h1 class="h-card">{{ title }} <sup>{{ garden.length }}</sup></h1>
+    <h1 class="h-card"><span class="frank">Frank</span> <span class="view-title">Noirot <sup>{{ garden.length }}</sup></span></h1>
     {% else %}
     <div class="trail" role="navigation" aria-label="Breadcrumb">
-      <a href="/" aria-label="Frank, home" title="Home">Frank</a>
+      <a class="frank" href="/" aria-label="Frank, home" title="Home">Frank</a>
       {% if archive %}
-      <h1 aria-current="page">{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
-      {% elif kind and not schemas[kind].standalone %}
+      <h1 class="view-title" aria-current="page">{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
+      {% elif kind and schemas[kind].standalone %}
+      <strong class="view-title" aria-current="page">{{ current.title }}</strong>
+      {% elif kind %}
       <a href="/{{ kind }}/">{{ schemas[kind].label }}</a>
       <span aria-current="page">{{ current.title }}</span>
       {% endif %}
