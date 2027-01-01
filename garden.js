@@ -96,6 +96,8 @@ export function obsidian(md, notes) {
   });
 
   md.core.ruler.after("inline", "vault", ({ tokens, env }) => {
+    // The note template already supplies the page heading.
+    if (env.kind) for (const block of tokens) if (block.tag === "h1") block.tag = "h2";
     for (const block of tokens) for (const token of block.children ?? []) {
       if (token.type === "image") {
         const src = asset(token.attrGet("src"));

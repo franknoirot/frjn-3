@@ -135,9 +135,9 @@ img { max-width: 100%; max-height: 90vh }
 .letters span { display: block; text-align: center; text-wrap: balance; margin-bottom: .35rem }
 .letters small { font: .8rem/1.25 Georgia, serif; text-align: center }
 
-.projects img {
+.projects img { max-height: 6.5rem }
+.projects img, .project-window {
   box-sizing: border-box;
-  max-height: 6.5rem;
   padding-top: .8rem;
   border: 1px solid #adafba;
   border-radius: 4px;
@@ -149,7 +149,7 @@ img { max-width: 100%; max-height: 90vh }
 .now .summary { padding: .45rem .45rem .75rem; background: white; box-shadow: 0 2px 6px #0002, 0 0 1px #0005 }
 .now .summary:not(:has(img)) { background: #fff4b9; padding: 1rem .8rem 1.35rem }
 .now a { display: block; font: italic 1.06rem/1.2 Georgia, serif }
-.now time { display: block; font: .78rem/1.6 monospace; color: #674d3a }
+.now time, [data-kind="now"] .lead time { display: block; font: .78rem/1.6 monospace; color: #674d3a }
 .now img { width: 100%; aspect-ratio: 1.55; object-fit: cover; max-height: none }
 .pages img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
 
@@ -213,9 +213,46 @@ img { max-width: 100%; max-height: 90vh }
   .threads path { transition: stroke-opacity 160ms, stroke-width 160ms }
 }
 
+/* One reading column for the public notes and colophon. */
+.reading {
+  width: min(44rem, 94%);
+  margin: clamp(0rem, 3vw, 2rem) auto;
+  font: 1.1rem/1.58 Georgia, serif;
+  color: #202334;
+  overflow-wrap: anywhere;
+}
+.reading :is(h1, h2, h3) { line-height: 1.15; text-wrap: balance }
+.reading h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: .25em 0 }
+.reading h2 { margin: 1.6em 0 .5em; font-size: 1.45em }
+.reading a { text-underline-offset: .15em; text-decoration-thickness: 1px }
+.reading :is(img, video, iframe) { max-width: 100% }
+.reading :is(p > img:only-child, video) { display: block; margin: 1.6em auto; max-height: 70vh }
+.reading :is(ol, ul) { padding-left: 1.4em }
+.reading blockquote { margin: 1.5em 6%; color: #505368 }
+.reading pre { overflow: auto; padding: 1em; background: #f4f4f7; font-size: .85em }
+.reading :is(.meta, .footnotes), .connections small { font: .875rem/1.55 sans-serif; color: #585c68 }
+.reading > .meta { margin-top: 2.5rem }
+.connections h2 { font: bold 1rem sans-serif; margin-top: 2rem }
+.connections div { margin-block: .4rem }
+.connections a { color: inherit }
+.connections small { display: inline-block }
+
+[data-kind="posts"] .lead { margin-bottom: 2rem }
+.p-summary { margin: .65em 0; font-size: 1.15em; text-wrap: pretty }
+[data-kind="now"] h1 { font-weight: normal; font-style: italic }
+[data-kind="now"] .lead time { font-size: .9rem }
+[data-kind="now"] .e-content img { box-shadow: 0 2px 8px #0002; padding: .5rem; box-sizing: border-box }
+[data-kind="projects"] h1 { font-family: sans-serif; letter-spacing: -.035em }
+[data-kind="projects"] .lead p { margin: .3em 0 }
+.project-window {
+  display: block;
+  margin: 1.5rem auto;
+  padding-top: 1.5rem;
+  background-position: .45rem .5rem, 1.15rem .5rem, 1.85rem .5rem;
+  box-shadow: 0 3px 12px #2519001a;
+}
+
 /* The open book and letter keep the spine and stationery from the grid. */
-main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem auto; overflow-wrap: anywhere }
-.h-entry:has(.cover), .h-entry[data-kind="letters"] { font: 1.1rem/1.55 Georgia, serif }
 .lead:has(.cover) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -231,7 +268,6 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   padding: clamp(.75rem, 3vw, 2rem);
   font-size: clamp(.85rem, 2vw, 1.05rem);
 }
-.title-page h1 { line-height: 1.15; text-wrap: balance }
 .lead:has(.cover) h1 { font-size: clamp(1.2rem, 4vw, 2.1rem) }
 .lead:has(.cover) .meta { font-size: .85em }
 .h-entry[data-kind="letters"] .lead {

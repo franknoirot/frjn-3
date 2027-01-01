@@ -1,5 +1,6 @@
 ---
 title: About this site
+prose: true
 description: Colophon is such a fun but useless term
 layout: layouts/base.njk
 ---

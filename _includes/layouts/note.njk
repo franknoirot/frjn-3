@@ -7,6 +7,7 @@ layout: layouts/base.njk
 <div class="lead">
 {% if coverImg %}<img class="cover" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
 <div class="title-page">
+{% if kind == "now" %}<time datetime="{{ page.fileSlug }}">{{ page.fileSlug | stamp }}</time>{% endif %}
 <h1 class="p-name">{{ note.title }}</h1>
 {% if kind == "books" %}
   <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
@@ -17,19 +18,20 @@ layout: layouts/base.njk
     <br>{{ 'Currently checked out' if isBorrowed else 'Available to borrow' }}
   </p>
 {% elif kind == "posts" %}
-  <p class="p-summary"><em>{{ description }}</em></p>
+  {% if description %}<p class="p-summary"><em>{{ description }}</em></p>{% endif %}
   <p class="meta">{{ category | capitalize }} · {{ growthStage | capitalize }} · Posted {{ created | stamp }}
   {% if updated and updated | stamp != created | stamp %} · Last tended {{ updated | stamp }}{% endif %}</p>
 {% elif kind == "projects" %}
-  <p>{{ role }} for {{ organization }} · {{ tools }}</p>
+  <p>{{ role }}{% if organization %} for {{ organization }}{% endif %}</p>
+  {% if tools %}<p class="meta">{{ tools }}</p>{% endif %}
 {% elif kind == "letters" %}
   <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
 {% endif %}
 </div></div>
 {% endif %}
-{% if kind == "projects" and image %}<img src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
+{% if kind == "projects" and image %}<img class="project-window" src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
 <div class="e-content">{{ content | safe }}</div>
-{% if kind == "now" %}<p>– frank, {{ page.fileSlug }}</p>{% endif %}
+{% if kind == "now" %}<p><em>– frank</em></p>{% endif %}
 {% if kind == "books" %}
   <h2>Citation</h2>
   {% include "components/citation.njk" %}

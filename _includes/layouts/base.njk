@@ -40,7 +40,7 @@
     </nav>
     <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
   </header>
-  <main id="main">
+  <main id="main"{% if kind or prose %} class="reading"{% endif %}>
     {% if gridView %}
       {% from "components/list.njk" import grid %}
       {{ grid(notes, archive or topic) }}
