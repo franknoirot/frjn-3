@@ -7,6 +7,13 @@
   --gray-600: #585c68;
   --gray-900: #202334;
   --blue: #0000ee;
+  --periwinkle: #a8bcff;
+  --midnight: #15171e;
+  --slate: #252934;
+  --steel: #363c4b;
+  --silver: #b9becd;
+  --ivory: #eeeae1;
+  --umber: #302d2b;
   --serif: Georgia, serif;
   --sans: sans-serif;
   --space-1: .5rem;
@@ -25,6 +32,11 @@
   --accent: var(--blue);
   --surface: var(--gray-50);
   --hover: var(--gray-100);
+  --pencil: #674d3a;
+  --stationery-ink: #283f60;
+  --fold: #e8e1d2;
+  --highlight: #fff4b9;
+  --rule: #c9cbd4;
   --prose: var(--serif);
   --ui: var(--sans);
   --inset: var(--space-1);
@@ -38,9 +50,36 @@
   --focus: 2px solid var(--accent);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: var(--midnight);
+    --surface: var(--slate);
+    --hover: var(--steel);
+    --ink: var(--ivory);
+    --muted: var(--silver);
+    --accent: var(--periwinkle);
+    --paper: var(--umber);
+    --fold: #211e1d;
+    --pencil: #e8c59c;
+    --stationery-ink: #cfddf6;
+    --highlight: #493e24;
+    --rule: #545b6e;
+    --disabled: #888fa4;
+    --thread-rest: .11;
+    --thread-active: .72;
+  }
+  :where(:any-link) { color: var(--accent) }
+  .now .summary:has(img), .books img + .caption, dialog, #index input { background: var(--surface) }
+  .walk { --canvas: var(--surface) }
+  #index input::placeholder { color: var(--muted) }
+  dialog[open]::backdrop { background: #05060999 }
+}
+
 /* 3. Component tokens live with the rules that use them. */
 body {
   background: var(--canvas);
+  color: var(--ink);
   font-family: var(--ui);
   display: flex;
   flex-direction: column;
@@ -128,7 +167,7 @@ main #index .results a { scroll-margin-top: 7rem }
 #index input {
   width: 100%;
   padding: .65rem var(--control-gap);
-  border: 1px solid #c9cbd4;
+  border: 1px solid var(--rule);
   border-radius: var(--control-radius);
   font: 1rem var(--ui);
   color: inherit;
@@ -235,14 +274,14 @@ img { max-width: 100%; max-height: 90vh }
 .letters a {
   display: block;
   background: var(--letter-stock) var(--letter-stamp) right .35rem top .3rem / 37% auto;
-  box-shadow: inset 0 0 0 1px #e7e3d9, 0 1px 2px #0001;
+  box-shadow: inset 0 0 0 1px var(--fold), 0 1px 2px #0001;
   padding: .7rem;
 }
 .letters a, .h-entry[data-kind="letters"] .lead {
   border-top: 3px solid;
   border-image: repeating-linear-gradient(120deg, #a74641 0 8px, transparent 8px 14px, #43618c 14px 22px, transparent 22px 28px) 3 0 0;
   font: italic 1rem/1.2 var(--prose);
-  color: #283f60;
+  color: var(--stationery-ink);
 }
 .letters time { display: block; font: .7rem monospace; min-height: 24cqi }
 .letters span { display: block; text-align: center; text-wrap: balance; margin-bottom: .35rem }
@@ -252,7 +291,7 @@ img { max-width: 100%; max-height: 90vh }
 .projects img, .project-window {
   box-sizing: border-box;
   padding-top: .8rem;
-  border: 1px solid #adafba;
+  border: 1px solid var(--rule);
   border-radius: 4px;
   --dot: radial-gradient(circle, #888b99 1.5px, transparent 2px);
   background: var(--dot) 4px 2px, var(--dot) 11px 2px, var(--dot) 18px 2px, var(--surface);
@@ -260,9 +299,9 @@ img { max-width: 100%; max-height: 90vh }
   background-size: 7px 8px;
 }
 .now .summary { padding: .45rem .45rem .75rem; background: var(--canvas); box-shadow: 0 2px 6px #0002, 0 0 1px #0005 }
-.now .summary:not(:has(img)) { background: #fff4b9; padding: 1rem .8rem 1.35rem }
+.now .summary:not(:has(img)) { background: var(--highlight); padding: 1rem .8rem 1.35rem }
 .now a { display: block; font: italic 1.06rem/1.2 var(--prose) }
-.now time, [data-kind="now"] .lead time { display: block; font: .78rem/1.6 monospace; color: #674d3a }
+.now time, [data-kind="now"] .lead time { display: block; font: .78rem/1.6 monospace; color: var(--pencil) }
 .now img { width: 100%; aspect-ratio: 1.55; object-fit: cover; max-height: none }
 .pages img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
 
@@ -289,7 +328,7 @@ img { max-width: 100%; max-height: 90vh }
   z-index: -1;
   fill: none;
   stroke: var(--thread-color);
-  stroke-opacity: .065;
+  stroke-opacity: var(--thread-rest, .065);
 }
 .threads ~ article { outline: 1px solid transparent; outline-offset: 4px }
 .following article:not(.origin, .linked) { opacity: .52 }
@@ -297,7 +336,7 @@ img { max-width: 100%; max-height: 90vh }
 .following article:is(.origin, .linked) { outline-color: color-mix(in srgb, var(--thread-color) 50%, transparent); background-color: var(--canvas) }
 .following article.origin { outline-color: var(--thread-color); outline-width: 2px }
 .following path:not(.linked) { stroke-opacity: .025 }
-.following path.linked { stroke-opacity: .45; stroke-width: 1.5 }
+.following path.linked { stroke-opacity: var(--thread-active, .45); stroke-width: 1.5 }
 
 .thread-hint {
   position: fixed;
@@ -308,8 +347,8 @@ img { max-width: 100%; max-height: 90vh }
   width: fit-content;
   max-width: min(38rem, 90vw);
   white-space: pre-line;
-  background: Canvas;
-  color: CanvasText;
+  background: var(--surface);
+  color: var(--ink);
   padding: var(--inset) var(--control-gap);
   line-height: 1.5;
   box-shadow: 0 2px 12px #0002;
@@ -337,12 +376,12 @@ img { max-width: 100%; max-height: 90vh }
 .margins.following article { outline: none; background: transparent }
 .margins.following article:not(.origin, .linked) { opacity: 1 }
 .margins.following article:not(.origin, .linked) .summary { opacity: .42 }
-.margins.following article:not(.origin, .linked) .knot { color: #a4a5b4 }
+.margins.following article:not(.origin, .linked) .knot { color: var(--disabled, #a4a5b4) }
 .margins.following .threads path { stroke-opacity: .68; stroke-width: 1.5 }
 .knot, .walk button, .walk a {
   border: none;
   background: var(--canvas);
-  color: #424674;
+  color: var(--muted);
   font: .85rem var(--ui);
   cursor: pointer;
   min-width: var(--tap-size);
@@ -396,7 +435,7 @@ img { max-width: 100%; max-height: 90vh }
 .walk div button:last-of-type { color: var(--ink); max-width: 72% }
 .walk div button:only-child { max-width: 100% }
 .walk div button + button { box-shadow: inset 1px 0 var(--hover) }
-.walk button:disabled { color: #babac4 }
+.walk button:disabled { color: var(--disabled, #babac4) }
 .walk > button { white-space: nowrap }
 .walk > button:last-of-type { font-size: 1.4rem }
 body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
@@ -416,7 +455,7 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 .reading :is(video, iframe) { max-width: 100% }
 .reading :is(p > img:only-child, video) { display: block; margin: 1.6em auto; max-height: 70vh }
 .reading :is(ol, ul) { padding-left: 1.4em }
-.reading blockquote { margin: 1.5em 6%; color: #505368 }
+.reading blockquote { margin: 1.5em 6%; color: var(--muted) }
 .reading pre { overflow: auto; padding: 1em; background: var(--surface); font-size: .85em }
 .reading :is(.meta, .footnotes) { font: .875rem/1.55 var(--ui); color: var(--muted) }
 .reading > .meta { margin-top: 2.5rem }
@@ -454,9 +493,9 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
   margin: 1.5rem 0;
 }
 .lead:has(.cover) > * { box-shadow: 0 3px 12px #25190025 }
-.cover { width: 100%; height: 100%; object-fit: contain; background: #f5f1e8 }
+.cover { width: 100%; height: 100%; object-fit: contain; background: var(--paper) }
 .lead:has(.cover) .title-page {
-  background: linear-gradient(90deg, #e8e1d2, var(--paper) 8%, var(--paper));
+  background: linear-gradient(90deg, var(--fold), var(--paper) 8%, var(--paper));
   display: grid;
   align-content: center;
   text-align: center;
@@ -474,7 +513,7 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 [data-kind="letters"] .e-content {
   display: flow-root;
   padding: 1rem 6% 2rem;
-  background: linear-gradient(#eee8db, var(--letter-stock) 1.4rem);
+  background: linear-gradient(var(--fold), var(--letter-stock) 1.4rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {
