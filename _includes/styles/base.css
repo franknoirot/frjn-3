@@ -251,6 +251,11 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
   ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
+  /* Unpaired cards clear the way for the ones moving between grids. */
+  [data-grid-change]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
+  [data-grid-change]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
+  @keyframes clear-card { to { opacity: 0 } }
+
   /* Keep the cover and envelope face up, in front of the emerging page. */
   ::view-transition-group(binding), ::view-transition-group(envelope) {
     z-index: 2;

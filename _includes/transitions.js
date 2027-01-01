@@ -1,8 +1,7 @@
-// Only the selected entry gets a separate snapshot. Remove temporary
-// names so a cached grid can open another entry after Back.
+// Name only the snapshots needed for this navigation. A cached grid
+// must be free to pair different cards after Back.
 function pair(transition, url) {
   if (!transition) return
-  // Navigating between filters intentionally skips the entry animation.
   function skip() {
     transition.ready.catch(() => {})
     transition.skipTransition()
@@ -13,7 +12,9 @@ function pair(transition, url) {
   const item = document.querySelector(`.grid a[href="${CSS.escape(path)}"]`)?.closest("article")
   const page = note || item
   const kind = page?.dataset.kind
-  if (!kind || (note && path !== "/" && path !== "/" + kind + "/")) return skip()
+  const grid = document.querySelector(".grid")
+  const filter = grid && (path === "/" || document.querySelector(`[data-category][href="${CSS.escape(path)}"]`))
+  if (!filter && (!kind || (note && path !== "/" && path !== "/" + kind + "/"))) return skip()
 
   const named = []
   function name(element, id) {
@@ -21,7 +22,17 @@ function pair(transition, url) {
     element.style.viewTransitionName = id
     named.push(element)
   }
-  if (kind === "books") {
+  if (filter) {
+    // Pair nearby cards by permalink. Distant rows fade with the page
+    // instead of sweeping through the viewport on a long grid.
+    const nearby = [...grid.querySelectorAll("article")].filter(card => {
+      const { top, bottom } = card.getBoundingClientRect()
+      return top < innerHeight * 1.5 && bottom > -innerHeight / 2
+    })
+    for (const card of nearby) name(card, "card-" + CSS.escape(card.querySelector("a").pathname))
+    name(document.querySelector("body > header > :first-child"), "heading-" + CSS.escape(location.pathname))
+    document.documentElement.dataset.gridChange = ""
+  } else if (kind === "books") {
     name(page.querySelector(note ? ".cover" : "img"), "binding")
     if (note) name(note.querySelector(".title-page"), "inside")
   } else if (kind === "letters") {
@@ -33,6 +44,7 @@ function pair(transition, url) {
     name(page.querySelector(note ? "h1" : ".title"), "entry")
   }
   transition.finished.finally(() => {
+    if (filter) delete document.documentElement.dataset.gridChange
     for (const element of named) element.style.removeProperty("view-transition-name")
   })
 }
