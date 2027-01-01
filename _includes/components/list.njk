@@ -48,10 +48,10 @@
   <small>{{ n.description }}</small>
 {% endmacro %}
 
-{% macro grid(notes, threads=false) %}
+{% macro grid(notes) %}
 {% set types = { posts: posts, books: books, projects: projects, letters: letters, now: now, pages: pages } %}
 <div class="grid">
-{% if threads %}<svg aria-hidden="true" class="threads"></svg>{% endif %}
+<svg aria-hidden="true" class="threads"></svg>
 {% for n in notes %}
   <article class="{{ n.kind }}" data-kind="{{ n.kind }}" data-links="{{ n.connections | join(' ') }}">
     <div class="summary">

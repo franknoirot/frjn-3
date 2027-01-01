@@ -22,8 +22,14 @@ function activate(list) {
   input.select()
 }
 
-if (index) activate(index)
-else if (window.HTMLDialogElement) {
+if (index) {
+  const input = index.querySelector("input")
+  input.value = new URLSearchParams(location.search).get("q") || ""
+  activate(index)
+  input.oninput()
+} else if (trigger.form) {
+  trigger.placeholder = navigator.platform.includes("Mac") ? "Search  ⌘ K" : "Search  Ctrl K"
+} else if (window.HTMLDialogElement) {
   const dialog = document.createElement("dialog")
   dialog.setAttribute("aria-label", "Search")
   dialog.innerHTML = '<form method="dialog"><button>Close</button></form>'
@@ -46,12 +52,13 @@ else if (window.HTMLDialogElement) {
 }
 
 const hint = trigger.querySelector("kbd")
-hint.hidden = false
-if (!navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
+if (hint) hint.hidden = false
+if (hint && !navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
 document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key === "k") {
     event.preventDefault()
     if (index) activate(index)
+    else if (trigger.form) { trigger.focus(); trigger.select() }
     else trigger.click()
   }
 })

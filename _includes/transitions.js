@@ -2,13 +2,18 @@
 // names so a cached grid can open another entry after Back.
 function pair(transition, url) {
   if (!transition) return
-  if (!url || matchMedia("(prefers-reduced-motion: reduce)").matches) return transition.skipTransition()
+  // Navigating between filters intentionally skips the entry animation.
+  function skip() {
+    transition.ready.catch(() => {})
+    transition.skipTransition()
+  }
+  if (!url || matchMedia("(prefers-reduced-motion: reduce)").matches) return skip()
   const path = new URL(url).pathname
   const note = document.querySelector(".h-entry")
   const item = document.querySelector(`.grid a[href="${CSS.escape(path)}"]`)?.closest("article")
   const page = note || item
   const kind = page?.dataset.kind
-  if (!kind || (note && path !== "/" && path !== "/" + kind + "/")) return transition.skipTransition()
+  if (!kind || (note && path !== "/" && path !== "/" + kind + "/")) return skip()
 
   const named = []
   function name(element, id) {

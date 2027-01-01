@@ -1,5 +1,7 @@
 {% set garden = collections.garden %}
 {% set current = garden | lookup(page.url) %}
+{% set notes = garden %}
+{% if archive %}{% set notes = garden | section(archive) %}{% endif %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,16 +15,31 @@
 </head>
 <body>
   <header>
+    {% if gridView %}
+    <h1{% if not archive %} class="h-card"{% endif %}>{{ title or schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
+    <form role="search" action="/search/">
+      <input id="search" name="q" type="search" aria-label="Search the garden" placeholder="Search">
+    </form>
+    {% endif %}
     <nav>
-      <a href="/">Home</a>
+      <a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
       {% for key in archives %}
-        <a href="/{{ key }}/" {% if key == kind or key == archive %}aria-current="true"{% endif %}>{{ schemas[key].label }}</a>
+        <a href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }}</a>
       {% endfor %}
       <a href="/about/" {% if page.url == "/about/" %}aria-current="page"{% endif %}>About</a>
-      <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
     </nav>
+    {% if not gridView %}
+      <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
+    {% endif %}
   </header>
-  <main id="main">{{ content | safe }}</main>
+  <main id="main">
+    {% if gridView %}
+      {% from "components/list.njk" import grid %}
+      {{ grid(notes) }}
+      <script type="module" src="/threads.js"></script>
+    {% endif %}
+    {{ content | safe }}
+  </main>
   <footer><a href="/">© Frank Noirot</a> <a href="/topics/">Topics</a> <a href="/colophon/">Colophon</a> <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a></footer>
 </body>
 </html>

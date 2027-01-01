@@ -1,16 +1,13 @@
 ---
+gridView: true
 pagination:
   data: archives
   size: 1
   alias: archive
 permalink: "/{{ archive }}/index.html"
 ---
-{% from "components/list.njk" import grid %}
-{% set notes = collections.garden | section(archive) %}
-<h1>{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
 {% if archive == 'letters' %}
 <p>
 I have written some letters to members of Congress and others, and I have chosen to share them as an example in case they help others in political and social advocacy. For anyone who may not agree with their contents, I hope we can at least agree that a public political life is foundational to American democracy, and will respect my desire to normalize engaging with the political context in which everything-including the software I love to build-exists within.
 </p>
 {% endif %}
-{{ grid(notes) }}

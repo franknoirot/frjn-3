@@ -1,4 +1,23 @@
-body { font-family: sans-serif }
+body {
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 1rem);
+  min-height: calc(100dvh - 1rem);
+  margin: .5rem;
+}
+footer { margin-top: auto; padding-top: 2rem }
+body > header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem }
+body > header { padding-block: .75rem 1.5rem }
+body > header h1 { margin: 0 auto 0 0; font-size: clamp(1.5rem, 4vw, 2rem) }
+body > header sup { font-size: .65em; color: #585c68 }
+nav a { z-index: 1; background: white; color: #202334; text-underline-offset: .2em }
+nav a[aria-current] { font-weight: bold; text-decoration: none }
+nav a.linked, nav a.linked sup, nav a:hover { color: #0000ee }
+nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant-numeric: tabular-nums }
+input#search { font: inherit; width: 9rem; padding: .3rem .5rem }
+main > .grid ~ p { max-width: 65ch; margin-top: 2rem }
+
 img { max-width: 100%; max-height: 90vh }
 
 .grid {
@@ -12,10 +31,9 @@ img { max-width: 100%; max-height: 90vh }
 
 /* Each note sizes its contents against its own column. */
 .grid article { container: note / inline-size }
-.grid:not(:has(.threads)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)) }
 .summary { display: flow-root; overflow-wrap: anywhere; line-height: 1.25 }
 .summary a { color: #202334; text-decoration: none; font-weight: 600 }
-.summary a:focus-visible { outline: 2px solid #0000ee; outline-offset: 2px }
+.grid:not(.following) .summary a:focus-visible { outline: 2px solid #0000ee; outline-offset: 2px }
 :is(.posts, .projects, .pages) a:hover span { text-decoration: underline; text-underline-offset: .15em }
 .summary small { display: block; color: #585c68; font-size: .76rem; margin-block: .3rem }
 .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
@@ -117,6 +135,7 @@ img { max-width: 100%; max-height: 90vh }
 }
 
 .threads {
+  overflow: visible;
   position: absolute;
   inset: 0;
   width: 100%;

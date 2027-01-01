@@ -1,6 +1,8 @@
 // Test a wider stroke of the same curve without putting a hit target over
 // the notes. A pointer can stop anywhere on the thread and still scroll.
 export function threadHover(grid, edges, highlight) {
+  const surface = document.body
+  const endpoint = ".grid article, nav a:has(sup)"
   const pen = document.createElement("canvas").getContext("2d")
   const hint = document.body.appendChild(document.createElement("span"))
   hint.hidden = true
@@ -12,7 +14,7 @@ export function threadHover(grid, edges, highlight) {
     aimed?.path.classList.remove("aimed")
     aimed = edge
     aimed?.path.classList.add("aimed")
-    grid.style.cursor = edge ? "pointer" : ""
+    surface.style.cursor = edge ? "pointer" : ""
   }
 
   function hit(event, width, paths = routes) {
@@ -33,20 +35,21 @@ export function threadHover(grid, edges, highlight) {
   }
 
   function clickable(event) {
-    if (event.target.closest("a") || event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (event.target.closest("a, input, button, dialog") || event.button > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
     return origin ? hit(event, 6) || hit(event, 16) : hit(event, 10, edges)
   }
 
   // Keep focus on the starting link until click, otherwise focusout
   // clears the very routes needed to follow a second thread.
-  grid.addEventListener("mousedown", event => {
+  surface.addEventListener("mousedown", event => {
     if (clickable(event)) event.preventDefault()
   })
-  grid.addEventListener("click", event => {
+  surface.addEventListener("click", event => {
     const edge = clickable(event)
     if (!edge) return
     const target = otherEnd(edge, event)
-    target.querySelector("a").focus({ preventScroll: true })
+    const link = target.matches("a") ? target : target.querySelector("a")
+    link.focus({ preventScroll: true })
     activate(target)
     target.scrollIntoView({
       block: "center",
@@ -62,7 +65,7 @@ export function threadHover(grid, edges, highlight) {
     const above = bottom <= 0
     hint.style.top = above ? "8px" : "auto"
     hint.style.bottom = above ? "auto" : "8px"
-    const title = (above ? "↑ " : "↓ ") + destination.querySelector(".title").textContent.trim()
+    const title = (above ? "↑ " : "↓ ") + (destination.querySelector(".title")?.textContent.trim() || destination.firstChild.textContent + " · " + destination.title)
     if (hint.textContent !== title) hint.textContent = title
   }
 
@@ -83,13 +86,13 @@ export function threadHover(grid, edges, highlight) {
     clearTimeout(timer)
     candidate = card
     if (card !== origin) {
-      timer = setTimeout(() => activate(card ?? grid.querySelector("article:focus-within")), card ? 110 : 170)
+      timer = setTimeout(() => activate(card ?? document.activeElement?.closest(endpoint)), card ? 110 : 170)
     }
   }
 
-  grid.addEventListener("pointermove", event => {
+  surface.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return
-    const card = event.target.closest("article")
+    const card = event.target.closest(endpoint)
     aim(clickable(event))
     const edge = aimed || hit(event, 48)
     const target = edge && otherEnd(edge, event)
@@ -107,14 +110,14 @@ export function threadHover(grid, edges, highlight) {
     }
     hover(card)
   })
-  grid.addEventListener("pointerleave", () => {
+  surface.addEventListener("pointerleave", () => {
     aim()
     hint.hidden = true
     destination = undefined
     hover(null)
   })
-  grid.addEventListener("focusin", event => activate(event.target.closest("article")))
-  grid.addEventListener("focusout", () => activate(null))
+  surface.addEventListener("focusin", event => activate(event.target.closest(endpoint)))
+  surface.addEventListener("focusout", () => activate(null))
   window.addEventListener("scroll", () => {
     aim()
     showDestination()

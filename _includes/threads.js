@@ -7,25 +7,39 @@ const byUrl = new Map(cards.map(card => [card.querySelector("a").getAttribute("h
 const neighbors = new Map()
 const edges = []
 
-// Both endpoints know the connection. Only the later one draws it.
+// A filtered-out note ends at its section in the header. Bundle all
+// connections from one card to that section into a single counted path.
+const sections = [...document.querySelectorAll("nav a")].filter(a => a.pathname !== "/")
 for (const card of cards) {
-  const linked = card.dataset.links.split(" ").map(url => byUrl.get(url)).filter(Boolean)
-  for (const other of linked) {
-    if (!neighbors.has(other)) continue
+  const targets = new Map()
+  for (const url of card.dataset.links.split(" ")) {
+    const target = byUrl.get(url) || sections.find(a => url.startsWith(a.pathname))
+    if (target) targets.set(target, (targets.get(target) || 0) + 1)
+  }
+  for (const [other, count] of targets) {
+    if (other.matches("a")) {
+      if (!neighbors.has(other)) {
+        neighbors.set(other, [])
+        other.append(document.createElement("sup"))
+      }
+      neighbors.get(other).push(card)
+    } else if (!neighbors.has(other)) continue
     const path = document.createElementNS(svg.namespaceURI, "path")
     svg.append(path)
-    edges.push({ card, other, path })
+    edges.push({ card, other, path, count })
   }
-  neighbors.set(card, linked)
+  neighbors.set(card, [...targets.keys()])
 }
 
 function draw() {
+  const box = grid.getBoundingClientRect()
   const curves = edges.map(({ card, other }) => {
-    const x = other.offsetLeft + other.offsetWidth / 2
-    const y = other.offsetTop + other.offsetHeight
+    const rect = other.getBoundingClientRect()
+    const x = rect.left + rect.width / 2 - box.left
+    const y = rect.bottom - box.top
     const u = card.offsetLeft + card.offsetWidth / 2
     const v = card.offsetTop
-    if (other.offsetTop === v) {
+    if (other.matches("article") && other.offsetTop === v) {
       const start = x + other.offsetWidth / 2
       const end = u - card.offsetWidth / 2
       const depth = Math.min((end - start) / 4, 48)
@@ -49,15 +63,25 @@ function highlight(card) {
     item.classList.toggle("origin", item === card)
     item.classList.toggle("linked", linked.includes(item))
   }
+  for (const link of sections) {
+    const badge = link.querySelector("sup")
+    if (!badge) continue
+    const count = edges.reduce((sum, e) =>
+      e.other === link && (!card || card === link || card === e.card) ? sum + e.count : sum, 0)
+    badge.textContent = count || ""
+    link.classList.toggle("linked", !!card && !!count)
+    link.title = count ? count + (count === 1 ? " connection" : " connections") : ""
+  }
   for (const edge of edges) {
     edge.path.classList.toggle("linked", edge.card === card || edge.other === card)
   }
 }
 
+highlight()
 threadHover(grid, edges, highlight)
 draw()
 if (window.ResizeObserver) {
   const observer = new ResizeObserver(draw)
   observer.observe(grid)
-  for (const card of cards) observer.observe(card)
+  for (const node of [...cards, ...sections, document.querySelector("header")]) observer.observe(node)
 } else window.addEventListener("resize", draw)
