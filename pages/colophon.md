@@ -23,6 +23,8 @@ The site is built with the [Eleventy](https://www.11ty.dev) static site generato
 
 Follow a link to [the post about the first 954 lines](/posts/925-lines-of-code/), for example. The backlinks at the bottom show which notes point to it. The [topic index](/topics/) picks up other connections from the notes’ tags, authors, and tools.
 
+[OpenAI Codex](https://openai.com/codex/) helped build the grid, the threads, and the transitions between pages. The trick to following a thread with a mouse is to give it a little more room than you can see. That idea came from [Hakim El Hattab’s demo of SVG hit areas](https://twitter.com/hakimel/status/1132932935399673857).
+
 The [search page](/search/) is a long list of links. A little JavaScript lets you filter the list and open it from any page with ⌘K or Ctrl K.
 
 ## History
@@ -31,3 +33,4 @@ These are the past versions of this site from oldest to newest:
 
 1. [https://franknoirot.github.io/](https://franknoirot.github.io/)
 2. [https://v2.franknoirot.co/](https://v2.franknoirot.co/)
+3. [https://franknoirot-v3.netlify.app/](https://franknoirot-v3.netlify.app/)
