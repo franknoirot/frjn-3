@@ -1,0 +1,20 @@
+---
+title: Search
+---
+<section id="index">
+  <header>
+    <h1>Search <sup role="status" aria-live="polite">{{ collections.garden.length + 1 }}</sup></h1>
+    <form method="dialog"><button>Close</button></form>
+    <input type="search" hidden aria-label="Search the garden" placeholder="Titles, topics, authors, tools…">
+  </header>
+  <div class="results">
+    {% for n in collections.garden %}
+    <a href="{{ n.url }}" data-text="{{ [n.description, n.terms | join(' '), n.stage, n.slug, schemas[n.kind].label] | join(' ') }}">
+      <span>{{ n.title }}{% if n.author or n.date %} <small>{{ n.author or (n.date | stamp) }}</small>{% endif %}</span>
+      <small>{{ n.label }}</small>
+    </a>
+    {% endfor %}
+    <a href="/colophon/" data-text="Pages"><span>Colophon</span> <small>Page</small></a>
+    <p hidden>No matches. Try a shorter title or a topic.</p>
+  </div>
+</section>

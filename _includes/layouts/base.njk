@@ -1,37 +1,62 @@
----
-title: Frank Noiro
-description: Writings from Brooklyn, a digital garden.
----
-
+{% set garden = collections.garden %}
+{% set current = garden | lookup(page.url) %}
+{% set notes = garden %}
+{% if archive %}{% set notes = garden | section(archive) %}{% endif %}
+{% if topic %}{% set notes = garden | tagged(topic) %}{% endif %}
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{%- if title -%}{{title}} |&nbsp;{%- endif -%}f.noirot's garden</title>
-    <meta name="title" content="{%- if title -%}{{title}} |&nbsp;{%- endif -%}f.noirot's garden" />
-    <meta name="description" content="{{ description }}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">    <link rel="preload" href="/styles/fonts.css" as="style">
-    <link rel="stylesheet" href="/styles/base.css">
-    {% if stylesheet %}
-    <link rel="stylesheet" href="/styles/{{ stylesheet }}.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ current.title or title or topic or schemas[archive].label }}{% if page.url != "/" %} · Frank Noirot{% endif %}</title>
+  <meta name="description" content="{{ description or 'Writings from Brooklyn, a digital garden.' }}">
+  <link rel="stylesheet" href="/styles/base.css">
+  <script type="module" src="/search.js"></script>
+  <script>{% include "transitions.js" %}</script>
+</head>
+<body>
+  <header>
+    {% if page.url == "/" %}
+    <h1 class="h-card"><span class="frank">Frank</span> <span class="view-title">Noirot <sup>{{ garden.length }}</sup></span></h1>
+    {% else %}
+    <div class="trail" role="navigation" aria-label="Breadcrumb">
+      <a class="frank" href="/" aria-label="Frank, home" title="Home">Frank</a>
+      {% if archive or topic %}
+      {% if topic %}<a href="/topics/">Topics</a>{% endif %}
+      <h1 class="view-title" aria-current="page">{{ topic or schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
+      {% elif kind and schemas[kind].standalone %}
+      <h1 class="view-title" aria-current="page">{{ current.title }}</h1>
+      {% elif kind %}
+      <a href="/{{ kind }}/">{{ schemas[kind].label }}</a>
+      <span aria-current="page">{{ current.title }}</span>
+      {% endif %}
+    </div>
     {% endif %}
-  </head>
-  <body>
-    {% include 'components/nav.njk' %}
-    <main>
+    <nav aria-label="Categories">
+      {% for key in archives %}
+        <a data-category href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }} <sup>{{ garden | section(key) | length }}</sup></a>
+      {% endfor %}
+      <a href="/about/" {% if page.url == "/about/" %}aria-current="page"{% endif %}>About</a>
+    </nav>
+    <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
+  </header>
+  {% if page.url != "/search/" %}<dialog aria-label="Search" closedby="any"></dialog>{% endif %}
+  <main id="main"{% if kind or prose %} class="reading"{% endif %}>
+    {% if gridView %}
+      {% from "components/list.njk" import grid %}
+      {{ grid(notes, archive or topic) }}
+      <script type="module" src="/threads.js"></script>
+    {% endif %}
     {{ content | safe }}
-    </main>
-    {% include 'components/footer.njk' %}
-    <!-- Noise texture -->
-    <svg width="0" height="0" aria-hidden="true">
-      <filter id="grainy" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".537"></feTurbulence>
-        <feColorMatrix type="saturate" values="0"></feColorMatrix>
-        <feBlend mode="multiply" in="SourceGraphic"></feBlend>
-      </filter>
-    </svg>
-  </body>
+  </main>
+  <footer>
+    <a href="/">© Frank Noirot</a>
+    <nav aria-label="Footer">
+      <a href="/topics/"{% if page.url == "/topics/" %} aria-current="page"{% endif %}>Topics</a>
+      <a href="/colophon/"{% if page.url == "/colophon/" %} aria-current="page"{% endif %}>Colophon</a>
+      <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a>
+    </nav>
+  </footer>
+</body>
 </html>
