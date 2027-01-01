@@ -17,8 +17,8 @@ function pair(transition, url) {
     named.push(element)
   }
   if (kind === "books") {
-    name(page.querySelector(note ? ".title-page" : "img"), "binding")
-    if (note) name(note.querySelector(".cover"), "inside")
+    name(page.querySelector(note ? ".cover" : "img"), "binding")
+    if (note) name(note.querySelector(".title-page"), "inside")
   } else if (kind === "letters") {
     name(page.querySelector(note ? ".lead" : "a"), "envelope")
     if (note) name(note.querySelector(".e-content"), "paper")

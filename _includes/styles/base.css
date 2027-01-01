@@ -152,9 +152,8 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 1.5rem 0;
-  background: #faf6ec;
-  box-shadow: 0 3px 12px #25190025;
 }
+.lead:has(.cover) > * { box-shadow: 0 3px 12px #25190025 }
 .cover { width: 100%; height: 100%; object-fit: contain; background: #f5f1e8 }
 .lead:has(.cover) .title-page {
   background: linear-gradient(90deg, #e8e1d2, #fffdf6 8%, #fffdf6);
@@ -191,55 +190,35 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
   ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
-  ::view-transition-group(binding), ::view-transition-group(envelope) { z-index: 2 }
-  ::view-transition-old(binding), ::view-transition-new(binding),
-  ::view-transition-old(envelope), ::view-transition-new(envelope) {
+  /* Keep the cover and envelope face up, in front of the emerging page. */
+  ::view-transition-group(binding), ::view-transition-group(envelope) {
+    z-index: 2;
+    animation-duration: .34s;
+  }
+  ::view-transition-old(binding), ::view-transition-new(binding) {
     height: 100%;
-    mix-blend-mode: normal;
-    animation: none;
+    object-fit: contain;
   }
-
-  /* Turn the cover over the title page, then settle it to the left. */
-  ::view-transition-old(binding), :root:has(.grid)::view-transition-new(binding) {
-    transform-origin: left;
-    animation: turn .62s ease-in both;
-    z-index: 1;
-  }
+  ::view-transition-old(envelope), ::view-transition-new(envelope) { height: 100% }
   ::view-transition-new(inside), ::view-transition-old(inside) {
-    transform-origin: right;
-    animation: settle .62s ease-out both;
-  }
-  @keyframes turn {
-    0%, 30% { transform: perspective(1200px) rotateY(0) }
-    68%, 100% { transform: perspective(1200px) rotateY(-90deg); filter: brightness(.7) }
-  }
-  @keyframes settle {
-    0%, 68% { transform: perspective(1200px) rotateY(90deg); filter: brightness(.7) }
-    100% { transform: perspective(1200px) rotateY(0) }
-  }
-
-  ::view-transition-old(envelope), :root:has(.grid)::view-transition-new(envelope) {
-    transform-origin: bottom;
-    animation: flap .62s ease-in both;
-    z-index: 1;
+    animation: slide-right .34s ease-in-out both;
   }
   ::view-transition-new(paper), ::view-transition-old(paper) {
-    transform-origin: top;
-    animation: unfold .62s ease-out both;
+    animation: slide-down .34s ease-in-out both;
   }
-  @keyframes flap {
-    0%, 25% { transform: perspective(1000px) rotateX(0) }
-    60%, 100% { transform: perspective(1000px) rotateX(90deg); filter: brightness(.8) }
+  @keyframes slide-right {
+    from { transform: translateX(-100%); clip-path: inset(0 0 0 100%) }
+    to { transform: translateX(0); clip-path: inset(0) }
   }
-  @keyframes unfold {
-    0%, 60% { transform: perspective(1200px) rotateX(-90deg); filter: brightness(.75) }
-    100% { transform: perspective(1200px) rotateX(0) }
+  /* The sheet can be many screens long. Pull the first lines out of the
+     envelope and reveal only the visible distance, regardless of length. */
+  @keyframes slide-down {
+    from { transform: translateY(-8rem); clip-path: inset(8rem 0 calc(100% - 8rem)) }
+    90% { clip-path: inset(0 0 max(0px, 100% - 100vh)) }
+    to { transform: translateY(0); clip-path: inset(0) }
   }
-  :root:has(.grid)::view-transition-old(binding),
-  :root:has(.grid)::view-transition-old(envelope) { animation: none; z-index: 0 }
-  :root:has(.grid)::view-transition-new(binding),
-  :root:has(.grid)::view-transition-new(envelope),
+  ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: .25s }
   ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
   :root:has(.grid)::view-transition-group(binding),
-  :root:has(.grid)::view-transition-group(envelope) { animation-delay: .24s; animation-fill-mode: both }
+  :root:has(.grid)::view-transition-group(envelope) { animation-delay: .25s; animation-fill-mode: both }
 }
