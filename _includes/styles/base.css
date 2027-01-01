@@ -1,3 +1,10 @@
+@font-face {
+  font-family: Inter;
+  src: url("inter/text.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 /* 1. Palette, faces, scale and timing. */
 :root {
   --white: #fff;
@@ -212,15 +219,18 @@ img { max-width: 100%; max-height: 90vh }
 
 /* Each note sizes its contents against its own column. */
 .grid article { container: note / inline-size }
-.summary { display: flow-root; overflow-wrap: anywhere; line-height: 1.25 }
-.summary a { color: var(--ink); text-decoration: none; font-weight: 600 }
+.summary {
+  display: flow-root;
+  overflow-wrap: anywhere;
+  font: 1rem/1.32 Inter, var(--ui);
+}
+.summary a { color: var(--ink); text-decoration: none; font-weight: 540 }
 .grid:not(.following) .summary a:focus-visible { outline: var(--focus); outline-offset: 2px }
 :is(.posts, .projects, .pages) a:hover span { text-decoration: underline; text-underline-offset: .15em }
 .summary small { display: block; color: var(--muted); font-size: .76rem; margin-block: .3rem }
 .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
 
 :is(.posts, .pages, .now) .title { display: block }
-.posts a { font: bold 1.04rem/1.2 var(--prose) }
 .posts img { max-height: 4rem }
 
 /* Keep captions out of the grid so revealing one never moves a thread. */
@@ -311,7 +321,8 @@ img { max-width: 100%; max-height: 90vh }
 }
 @container note (min-width: 14rem) {
   .books img { height: 11rem }
-  .posts a, .now a { font-size: 1.25rem }
+  .posts a { font-size: 1.125rem }
+  .now a { font-size: 1.25rem }
   .posts img { max-width: 34%; max-height: 6.5rem }
   .projects img { max-height: 9rem }
   .letters a { padding: 1rem; font-size: 1.2rem }

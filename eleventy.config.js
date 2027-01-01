@@ -9,6 +9,7 @@ export default function (config) {
   config.setIncludesDirectory("../../_includes");
   config.addPassthroughCopy({
     "content/public/_assets": "assets",
+    "_includes/styles/inter": "styles/inter",
     "_includes/styles/stamp.svg": "styles/stamp.svg",
     "_includes/styles/base.css": "styles/base.css",
     "_includes/thread-touch.js": "thread-touch.js",
