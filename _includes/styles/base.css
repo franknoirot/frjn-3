@@ -292,6 +292,7 @@ img { max-width: 100%; max-height: 90vh }
   .view-title { view-transition-name: view-title }
   body > header nav { view-transition-name: categories }
   #search { view-transition-name: search }
+  [data-scrolled] header :is(.frank, .view-title, nav, #search) { view-transition-name: none }
   ::view-transition-group(frank), ::view-transition-group(view-title),
   ::view-transition-group(categories), ::view-transition-group(search) { animation-duration: .24s }
   ::view-transition-old(view-title), ::view-transition-new(view-title) {
@@ -312,9 +313,20 @@ img { max-width: 100%; max-height: 90vh }
   ::view-transition-old(entry) { animation-duration: .16s }
   ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
+  ::view-transition-group(entry), ::view-transition-group(date),
+  ::view-transition-group(window), ::view-transition-group(portrait) { animation-duration: .3s }
+  ::view-transition-old(portrait), ::view-transition-new(portrait) { height: 100%; object-fit: cover }
+
+  /* With no matching card, let the next page settle in under the header. */
+  [data-motion="read"]::view-transition-group(root) { animation-duration: .24s }
+  [data-motion="read"]::view-transition-old(root),
+  [data-motion="read"]::view-transition-old(*):only-child { animation: clear-card .13s ease-in both }
+  [data-motion="read"]::view-transition-new(root) { animation: arrive .18s .07s ease-out both }
+  @keyframes arrive { from { opacity: 0; translate: 0 .45rem } }
+
   /* Unpaired cards clear the way for the ones moving between grids. */
-  [data-grid-change]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
-  [data-grid-change]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
+  [data-motion="grid"]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
+  [data-motion="grid"]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
   @keyframes clear-card { to { opacity: 0 } }
 
   /* Keep the cover and envelope face up, in front of the emerging page. */
@@ -347,8 +359,8 @@ img { max-width: 100%; max-height: 90vh }
   }
   ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: .15s }
   ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
-  :root:has(.grid)::view-transition-group(binding),
-  :root:has(.grid)::view-transition-group(envelope) {
+  [data-motion="entry"]:has(.grid)::view-transition-group(binding),
+  [data-motion="entry"]:has(.grid)::view-transition-group(envelope) {
     animation-delay: .15s;
     animation-fill-mode: both;
     animation-timing-function: cubic-bezier(.75, 0, .75, 1);
