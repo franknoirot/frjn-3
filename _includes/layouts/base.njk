@@ -48,6 +48,13 @@
     {% endif %}
     {{ content | safe }}
   </main>
-  <footer><a href="/">© Frank Noirot</a> <a href="/topics/">Topics</a> <a href="/colophon/">Colophon</a> <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a></footer>
+  <footer>
+    <a href="/">© Frank Noirot</a>
+    <nav aria-label="Footer">
+      <a href="/topics/"{% if page.url == "/topics/" %} aria-current="page"{% endif %}>Topics</a>
+      <a href="/colophon/"{% if page.url == "/colophon/" %} aria-current="page"{% endif %}>Colophon</a>
+      <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a>
+    </nav>
+  </footer>
 </body>
 </html>

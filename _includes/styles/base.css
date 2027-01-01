@@ -6,8 +6,7 @@ body {
   min-height: calc(100dvh - 1rem);
   margin: .5rem;
 }
-footer { margin-top: auto; padding-top: 2rem }
-body > header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem }
+body > header, footer, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem }
 body > header { padding-block: .75rem 2.25rem }
 body > header > :first-child { margin-right: auto }
 .trail { display: flex; align-items: baseline; gap: .55rem; min-width: 0; flex: 1 }
@@ -22,6 +21,18 @@ nav a { z-index: 1; background: white; color: #202334; text-underline-offset: .2
 nav a[aria-current] { text-shadow: .025em 0, -.025em 0; text-decoration: none }
 nav a.linked, nav a.linked sup, nav a:hover { color: #0000ee }
 nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant-numeric: tabular-nums }
+footer {
+  margin-top: auto;
+  padding-block: 3rem .75rem;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  font-size: .875rem;
+}
+footer > a { font: italic 1rem Georgia, serif; text-decoration: none }
+footer a { color: #585c68; padding-block: .4rem; text-decoration-color: #b5b8c4; text-underline-offset: .2em }
+footer a:is(:hover, :focus-visible) { color: #0000ee; text-decoration: underline }
+footer nav { gap: 1.1rem }
+
 #search { margin-left: 1rem }
 #search, #index button {
   padding: .35rem .65rem;
