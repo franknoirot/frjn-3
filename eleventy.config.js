@@ -2,7 +2,7 @@ import { globSync } from "glob";
 import { readFileSync } from "node:fs";
 import footnote from "markdown-it-footnote";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
-import { schemas, entry, weave, trails, obsidian } from "./garden.js";
+import { schemas, entry, weave, obsidian } from "./garden.js";
 
 export default function (config) {
   config.setInputDirectory("content/public");
@@ -10,6 +10,7 @@ export default function (config) {
   config.addPassthroughCopy({
     "content/public/_assets": "assets",
     "_includes/styles/base.css": "styles/base.css",
+    "_includes/threads.js": "threads.js",
     "_includes/search.js": "search.js",
   });
   config.addPlugin(syntaxHighlight);
@@ -43,7 +44,6 @@ export default function (config) {
     const time = n => Date.parse(n.date) || 0;
     return weave(notes.sort((a, b) => time(b) - time(a)));
   });
-  config.addFilter("trails", trails);
   config.addFilter("topics", all => [...new Set(all.flatMap(n => n.topics))].sort());
   config.addFilter("tagged", (all, term) => all.filter(n => n.topics.includes(term)));
   config.addFilter("section", (all, kind, count) => all.filter(n => n.kind === kind).slice(0, count));

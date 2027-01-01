@@ -1,5 +1,5 @@
 {% macro card(n, details="") %}
-<article>
+<article data-links="{{ n.connections | join(' ') }}">
   <a href="{{ n.url }}">
     {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy"><br>{% endif %}
     {{ n.title }}
@@ -30,9 +30,10 @@
   {{ card(n, n.description) }}
 {% endmacro %}
 
-{% macro grid(notes) %}
+{% macro grid(notes, threads=false) %}
 {% set types = { posts: posts, books: books, projects: projects, letters: letters, now: now, pages: pages } %}
 <div class="grid">
+{% if threads %}<svg aria-hidden="true" class="threads"></svg>{% endif %}
 {% for n in notes %}
   {% if types[n.kind] %}{{ types[n.kind](n) }}{% else %}{{ card(n) }}{% endif %}
 {% endfor %}

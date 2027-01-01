@@ -56,9 +56,8 @@ export function weave(notes) {
       return { title: n.title, kind: n.kind, url: n.url, score,
         reason: via ? "via " + via.title : shared.join(", ") };
     }).filter(n => n.score).sort((a, b) => b.score - a.score).slice(0, 3);
-    const across = [...new Set([...outgoing, ...incoming])].filter(n =>
-      n.kind !== note.kind && !schemas[n.kind].standalone);
-    return { ...note, outgoing, incoming, related, across, topics: note.terms.filter(t => topics.get(t).length > 1) };
+    const connections = direct.map(n => n.url);
+    return { ...note, outgoing, incoming, related, connections, topics: note.terms.filter(t => topics.get(t).length > 1) };
   });
 }
 
@@ -112,19 +111,4 @@ export function obsidian(md, notes) {
       }
     }
   });
-}
-
-// Start at a book on the shelf, then offer a different path from each
-// connected note. A backlink is just as walkable as a forward link.
-export function trails(notes) {
-  const paths = new Map();
-  for (const middle of notes) {
-    if (schemas[middle.kind].standalone) continue;
-    for (const start of middle.across) {
-      const end = middle.across.find(n => n.kind !== start.kind) || middle.across.find(n => n !== start);
-      if (end && !paths.has(start.url)) paths.set(start.url, [start, middle, end]);
-    }
-  }
-  return notes.map(n => paths.get(n.url)).filter(Boolean).sort(([a], [b]) =>
-    Number(b.kind === "books") - Number(a.kind === "books"));
 }

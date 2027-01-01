@@ -4,6 +4,26 @@ img { max-width: 100%; max-height: 90vh }
 
 .grid {
   display: grid;
+  position: relative;
+  isolation: isolate;
+  align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
   gap: 1rem;
 }
+
+.threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  fill: none;
+  stroke: #0000ee;
+  stroke-opacity: .065;
+}
+.following article:not(.origin, .linked) { opacity: .25 }
+.following article:is(.origin, .linked) { outline: 1px solid #0000ee; outline-offset: 4px; background: white }
+.following article.origin { outline-width: 3px }
+.following path:not(.linked) { stroke-opacity: .015 }
+.following path.linked { stroke-opacity: .6; stroke-width: 2 }
