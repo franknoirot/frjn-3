@@ -242,19 +242,22 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
+  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
   /* Frank stays in place as the rest of the heading changes. */
   .frank, .view-title { display: inline-block }
   .frank { view-transition-name: frank }
   .view-title { view-transition-name: view-title }
   body > header nav { view-transition-name: categories }
   #search { view-transition-name: search }
+  ::view-transition-group(frank), ::view-transition-group(view-title),
+  ::view-transition-group(categories), ::view-transition-group(search) { animation-duration: .24s }
   ::view-transition-old(view-title), ::view-transition-new(view-title) {
     object-fit: none;
     object-position: left center;
     height: 100%;
   }
-  ::view-transition-old(view-title) { animation: title-away .16s ease-in both }
-  ::view-transition-new(view-title) { animation: title-in .22s .12s ease-out both }
+  ::view-transition-old(view-title) { animation: title-away .1s ease-in both }
+  ::view-transition-new(view-title) { animation: title-in .15s .075s ease-out both }
   @keyframes title-away { to { opacity: 0; translate: 0 -25% } }
   @keyframes title-in { from { opacity: 0; translate: 0 25% } }
 
@@ -266,7 +269,6 @@ main:has(.cover, .h-entry[data-kind="letters"]) { max-width: 44rem; margin: 2rem
   ::view-transition-old(entry) { animation-duration: .16s }
   ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
-  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
   /* Unpaired cards clear the way for the ones moving between grids. */
   [data-grid-change]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
   [data-grid-change]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
