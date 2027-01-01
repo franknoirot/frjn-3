@@ -51,6 +51,10 @@ export function threadHover(grid, edges, highlight) {
     if (edge.other.hasAttribute("data-category")) {
       const url = new URL(edge.other.href)
       url.searchParams.set("from", edge.card.querySelector("a").pathname)
+      // A topic can show some neighbors in a category and bundle only
+      // the rest into the header thread. Land on that exact subset.
+      const all = edge.card.dataset.links.split(" ").filter(link => link.startsWith(url.pathname))
+      if (edge.urls.length < all.length) for (const target of edge.urls) url.searchParams.append("to", target)
       location.assign(url)
       return
     }

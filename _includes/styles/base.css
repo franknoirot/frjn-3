@@ -11,13 +11,13 @@ body > header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .
 body > header { padding-block: .75rem 2.25rem }
 body > header > :first-child { margin-right: auto }
 .trail { display: flex; align-items: baseline; gap: .55rem; min-width: 0; flex: 1 }
-.trail a { color: #202334; text-underline-offset: .2em }
+.trail a { white-space: nowrap; color: #202334; text-underline-offset: .2em }
 .trail a:hover { color: #0000ee }
 .trail > * + *::before { display: inline-block; content: "/" / ""; color: #92949e; margin-right: .55rem; font: 1rem sans-serif }
-.trail h1 { white-space: nowrap }
+.trail h1 { overflow-wrap: anywhere; text-wrap: balance }
 .trail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #585c68 }
 body > header :is(h1, .view-title) { margin-block: 0; font-size: clamp(1.5rem, 4vw, 2rem) }
-body > header sup { font-size: .65em; color: #585c68 }
+body > header sup, .topics sup { font-size: .65em; color: #585c68 }
 nav a { z-index: 1; background: white; color: #202334; text-underline-offset: .2em }
 nav a[aria-current] { text-shadow: .025em 0, -.025em 0; text-decoration: none }
 nav a.linked, nav a.linked sup, nav a:hover { color: #0000ee }
@@ -38,10 +38,17 @@ nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant
   body > header nav { order: 1; width: 100%; justify-content: flex-end }
   #search { margin-left: auto }
 }
+@media (max-width: 32rem), (54rem < width <= 62rem) {
+  .trail:has(a[href="/topics/"]) { flex-wrap: wrap }
+  .trail:has(a[href="/topics/"]) h1 { width: 100% }
+  .trail:has(a[href="/topics/"]) h1::before { display: none }
+}
 @media (max-width: 32rem) {
   .trail span, #search kbd { display: none }
   body > header .trail .view-title { font-size: 1.2rem }
 }
+.topics { columns: 13rem; list-style: none; padding: 0; line-height: 1.8 }
+.topics li { break-inside: avoid }
 main > .grid ~ p { max-width: 65ch; margin-top: 2rem }
 
 img { max-width: 100%; max-height: 90vh }

@@ -13,7 +13,7 @@ function pair(transition, url) {
   const page = note || item
   const kind = page?.dataset.kind
   const grid = document.querySelector(".grid")
-  const section = path === "/" || document.querySelector(`header nav a[href="${CSS.escape(path)}"]`)
+  const section = path === "/" || path.startsWith("/topics/") || document.querySelector(`header nav a[href="${CSS.escape(path)}"]`)
   const filter = grid && section && !item
   if (!filter && !item && !(note && section)) return skip()
 

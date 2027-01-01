@@ -18,9 +18,9 @@ for (const card of cards) {
     const target = byUrl.get(url) || sections.find(a => url.startsWith(a.pathname))
     if (!target) continue
     if (!targets.has(target)) targets.set(target, [])
-    if (titles[url]) targets.get(target).push(titles[url])
+    if (titles[url]) targets.get(target).push(url)
   }
-  for (const [other, names] of targets) {
+  for (const [other, urls] of targets) {
     if (other.matches("a")) {
       if (!neighbors.has(other)) {
         neighbors.set(other, [])
@@ -30,7 +30,7 @@ for (const card of cards) {
     } else if (!neighbors.has(other)) continue
     const path = document.createElementNS(svg.namespaceURI, "path")
     svg.append(path)
-    edges.push({ card, other, path, names })
+    edges.push({ card, other, path, urls, names: urls.map(url => titles[url]) })
   }
   neighbors.set(card, [...targets.keys()])
 }
@@ -68,13 +68,17 @@ function draw() {
 
 // A category thread carries its source URL. Backlinks give us the entire
 // landing group in grid order, even if the notes have since been reordered.
-const from = new URLSearchParams(location.search).get("from")
-const matches = from && titles[from] ? cards.filter(item => item.dataset.links.split(" ").includes(from)) : []
+const query = new URLSearchParams(location.search)
+const from = query.get("from")
+const targets = query.getAll("to")
+const source = from && (byUrl.get(from) || sections.find(a => from.startsWith(a.pathname)))
+const matches = source ? cards.filter(item => item.dataset.links.split(" ").includes(from)
+  && (!targets.length || targets.includes(item.querySelector("a").pathname))) : []
 let landing = matches.length > 0
 
 function highlight(card) {
   if (card !== matches[0]) landing = false
-  const linked = landing ? matches : neighbors.get(card) || []
+  const linked = landing ? [...matches, source] : neighbors.get(card) || []
   grid.classList.toggle("following", !!card)
   grid.classList.toggle("isolated", !!card && !linked.length)
   for (const item of cards) {
@@ -88,7 +92,7 @@ function highlight(card) {
     link.classList.toggle("linked", !!count || card === link)
   }
   const routes = edges.filter(edge => landing
-    ? matches.includes(edge.card) && edge.other.hasAttribute("data-category") && from.startsWith(edge.other.pathname)
+    ? (edge.other === source && matches.includes(edge.card)) || (edge.card === source && matches.includes(edge.other))
     : edge.card === card || edge.other === card)
   for (const edge of edges) edge.path.classList.toggle("linked", routes.includes(edge))
   return routes

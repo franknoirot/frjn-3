@@ -46,12 +46,21 @@ export default function (config) {
     const time = n => Date.parse(n.date) || 0;
     return weave(notes.sort((a, b) => time(b) - time(a)));
   });
-  config.addFilter("topics", all => [...new Set(all.flatMap(n => n.topics))].sort());
+  const topics = all => [...new Set(all.flatMap(n => n.topics))].sort();
+  config.addFilter("topics", topics);
+  config.addTemplate("topic.njk", "", {
+    gridView: true,
+    pagination: { data: "collections.garden", size: 1, alias: "topic", before: topics },
+    permalink: "/topics/{{ topic | slugify }}/index.html",
+  });
   config.addFilter("tagged", (all, term) => all.filter(n => n.topics.includes(term)));
   config.addFilter("section", (all, kind, count) => all.filter(n => n.kind === kind).slice(0, count));
   // Only ship titles for the far ends of threads outside this grid.
-  config.addFilter("threadTitles", notes => Object.fromEntries(notes.flatMap(note =>
-    [...note.incoming, ...note.outgoing].filter(n => n.kind !== note.kind).map(n => [n.url, n.title]))));
+  config.addFilter("threadTitles", notes => {
+    const visible = new Set(notes.map(n => n.url));
+    return Object.fromEntries(notes.flatMap(note => [...note.incoming, ...note.outgoing])
+      .filter(n => !visible.has(n.url)).map(n => [n.url, n.title]));
+  });
   config.addFilter("lookup", (all, url) => all.find(n => n.url === url));
   config.addFilter("stamp", date => date && new Date(date).toLocaleDateString("en-US", {
     dateStyle: "medium", timeZone: "UTC",

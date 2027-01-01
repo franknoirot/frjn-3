@@ -2,12 +2,13 @@
 {% set current = garden | lookup(page.url) %}
 {% set notes = garden %}
 {% if archive %}{% set notes = garden | section(archive) %}{% endif %}
+{% if topic %}{% set notes = garden | tagged(topic) %}{% endif %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ current.title or title or schemas[archive].label }}{% if page.url != "/" %} · Frank Noirot{% endif %}</title>
+  <title>{{ current.title or title or topic or schemas[archive].label }}{% if page.url != "/" %} · Frank Noirot{% endif %}</title>
   <meta name="description" content="{{ description or 'Writings from Brooklyn, a digital garden.' }}">
   <link rel="stylesheet" href="/styles/base.css">
   <script type="module" src="/search.js"></script>
@@ -20,8 +21,9 @@
     {% else %}
     <div class="trail" role="navigation" aria-label="Breadcrumb">
       <a class="frank" href="/" aria-label="Frank, home" title="Home">Frank</a>
-      {% if archive %}
-      <h1 class="view-title" aria-current="page">{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
+      {% if archive or topic %}
+      {% if topic %}<a href="/topics/">Topics</a>{% endif %}
+      <h1 class="view-title" aria-current="page">{{ topic or schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
       {% elif kind and schemas[kind].standalone %}
       <h1 class="view-title" aria-current="page">{{ current.title }}</h1>
       {% elif kind %}
@@ -41,7 +43,7 @@
   <main id="main">
     {% if gridView %}
       {% from "components/list.njk" import grid %}
-      {{ grid(notes, archive) }}
+      {{ grid(notes, archive or topic) }}
       <script type="module" src="/threads.js"></script>
     {% endif %}
     {{ content | safe }}

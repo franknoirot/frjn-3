@@ -37,7 +37,7 @@ layout: layouts/base.njk
 </article>
 {% if note.topics.length %}
 <p class="meta">Filed under
-  {% for term in note.topics %}<a href="/topics/#{{ term | slugify }}">{{ term }}</a>{{ ", " if not loop.last }}{% endfor %}
+  {% for term in note.topics %}<a href="/topics/{{ term | slugify }}/">{{ term }}</a>{{ ", " if not loop.last }}{% endfor %}
 </p>
 {% endif %}
 {% for label, group in {"Linked here": note.outgoing, "Backlinks": note.incoming, "Common ground": note.related} %}

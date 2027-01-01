@@ -48,9 +48,9 @@
   <small>{{ n.description }}</small>
 {% endmacro %}
 
-{% macro grid(notes, archive) %}
+{% macro grid(notes, filtered) %}
 {% set types = { posts: posts, books: books, projects: projects, letters: letters, now: now, pages: pages } %}
-<div class="grid"{% if archive %} data-titles="{{ notes | threadTitles | dump | escape }}"{% endif %}>
+<div class="grid"{% if filtered %} data-titles="{{ notes | threadTitles | dump | escape }}"{% endif %}>
 <svg aria-hidden="true" class="threads"></svg>
 {% for n in notes %}
   <article class="{{ n.kind }}" data-kind="{{ n.kind }}" data-links="{{ n.connections | join(' ') }}">
