@@ -118,7 +118,6 @@ dialog .results { overflow-y: auto; overscroll-behavior: contain }
 
 .topics { columns: 13rem; list-style: none; padding: 0; line-height: 1.8 }
 .topics li { break-inside: avoid }
-main > .grid ~ p { max-width: 65ch; margin-top: 2rem }
 
 img { max-width: 100%; max-height: 90vh }
 
