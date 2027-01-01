@@ -1,0 +1,85 @@
+// Each public folder contributes its label and the fields readers can follow.
+// The same entries drive archives, search, and both directions of a link.
+export const schemas = {
+  posts: { label: "Posts", terms: d => [d.category] },
+  books: { label: "Books", terms: d => [d.author, d.editor, d.category] },
+  projects: { label: "Projects", terms: d => [d.organization, d.tools] },
+  letters: { label: "Letters", terms: d => [d.to] },
+  now: { label: "Now" },
+  pages: { label: "Pages", standalone: true },
+};
+
+export function entry({ data, url, page }) {
+  const { kind, title, subject, updated, created, date, tags } = data;
+  const fields = schemas[kind].terms?.(data) ?? [];
+  const terms = [...fields, tags].flat().filter(Boolean)
+    .flatMap(value => value.split(/,\s*/)).map(s => s.trim().toLowerCase()).filter(Boolean);
+  return {
+    kind, url, slug: page.fileSlug, title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
+    date: updated || created || (kind === "now" ? page.fileSlug : date),
+    terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
+    cover: data.coverImg, author: data.author || data.editor, image: data.image,
+    to: data.to, links: new Set(),
+  };
+}
+
+export function connections(notes, note) {
+  const others = notes.filter(n => n.url !== note.url);
+  const outgoing = others.filter(n => note.links.has(n.url));
+  const incoming = others.filter(n => n.links.has(note.url));
+  const related = others.filter(n => !incoming.includes(n) && !outgoing.includes(n))
+    .map(n => ({ ...n, shared: n.terms.filter(t => note.terms.includes(t)) }))
+    .filter(n => n.shared.length).sort((a,b) => b.shared.length - a.shared.length).slice(0, 3);
+  return { outgoing, incoming, related };
+}
+
+// Resolve only public, unambiguous names. Both passes use Markdown tokens
+// so that a code sample demonstrating [[syntax]] never becomes a backlink.
+export function obsidian(md, notes) {
+  function resolve(raw) {
+    const [path, fragment] = raw.split("#");
+    const name = md.normalizeLinkText(path).replace(/^\/?(?:public\/)?/, "")
+      .replace(/^work\//, "projects/").replace(/^api\/books\//, "books/")
+      .replace(/\.md$|\/$/, "");
+    const matches = notes().filter(n => n.slug === name || n.url === "/" + name + "/");
+    if (matches.length === 1) return matches[0].url + (fragment ? "#" + fragment : "");
+  }
+
+  md.inline.ruler.before("link", "wiki", (state, silent) => {
+    const match = /^(!?)\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/.exec(state.src.slice(state.pos));
+    if (!match) return false;
+    if (!silent) {
+      const [, image, raw, alias] = match;
+      const label = (alias || raw).trim();
+      const url = resolve(raw.trim());
+      if (image) {
+        const token = state.push("image", "img", 0);
+        token.attrSet("src", md.normalizeLink(raw.trim()));
+        token.attrSet("alt", "");
+        token.children = [{ type: "text", content: label }];
+      } else {
+        if (url) state.push("link_open", "a", 1).attrSet("href", url);
+        state.push("text", "", 0).content = label;
+        if (url) state.push("link_close", "a", -1);
+      }
+    }
+    state.pos += match[0].length;
+    return true;
+  });
+
+  md.core.ruler.after("inline", "vault", ({ tokens, env }) => {
+    for (const block of tokens) for (const token of block.children ?? []) {
+      if (token.type === "image") {
+        const src = token.attrGet("src");
+        if (!/^([a-z]+:|\/)/i.test(src)) token.attrSet("src", "/assets/" + src.replace(/^_assets\//, ""));
+      }
+      if (token.type === "link_open") {
+        const url = resolve(token.attrGet("href"));
+        if (url) {
+          token.attrSet("href", url);
+          env.targets?.add(url.split("#")[0]);
+        }
+      }
+    }
+  });
+}

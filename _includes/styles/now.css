@@ -1,9 +1,0 @@
-main {
-  max-width: 80ch;
-  margin-inline: auto;
-}
-
-.signoff {
-  font-style: italic;
-  color: var(--mid);
-}

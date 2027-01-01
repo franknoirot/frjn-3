@@ -1,0 +1,63 @@
+<svg class="city" viewBox="0 0 620 300" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 5L4 0" stroke-width=".8"/>
+    </pattern>
+    <pattern id="brick" width="13" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 0H13M0 3.5H13M4 0v3.5M11 4v3" stroke-width=".6"/>
+    </pattern>
+    <pattern id="lights" width="6" height="9" patternUnits="userSpaceOnUse">
+      <path d="M2 1v5m1-5v4" stroke-width="1.1"/>
+    </pattern>
+    <g id="pier" stroke-width="1.6">
+      <path fill="var(--paper)" fill-rule="evenodd" d="M0 193L5 12H2V6H8V1H25V6H57V1H74V6H79V12H76L82 193Z
+        M16 125V68Q16 50 26 40Q36 50 36 68V125Z M46 125V68Q46 50 56 40Q66 50 66 68V125Z"/>
+      <path fill="url(#brick)" fill-rule="evenodd" d="M0 193L5 12H76L82 193Z
+        M16 125V68Q16 50 26 40Q36 50 36 68V125Z M46 125V68Q46 50 56 40Q66 50 66 68V125Z"/>
+      <path fill="url(#hatch)" d="M76 12l12 4 8 171-14 6ZM16 125V68Q16 50 26 40L30 46Q21 58 22 74V125ZM46 125V68Q46 50 56 40L60 46Q51 58 52 74V125Z"/>
+      <path fill="currentColor" d="M3 12h75l10 4H6ZM-2 184h86v10H-2ZM0 144h80v6H0Z"/>
+      <path d="M5 22H77M4 26H77M10 31h61M0 177H81M80 177l15-5M8 165v-9h64v9M41 6v-23" />
+      <path stroke-width="3" d="M4 119l3-82m35-2v82m31-82 3 86"/>
+      <path fill="var(--red)" stroke="none" d="M42-17q10 4 19 0v10q-9 4-19 0Z"/>
+    </g>
+    <g id="gull" fill="currentColor" stroke-width=".6"><path d="M0 0q7-2 12 5Q16-1 26 1Q16 2 12 8Q6 1 0 0"/></g>
+  </defs>
+  <circle cx="316" cy="100" r="58" fill="var(--red)" stroke="none"/>
+  <use href="#gull" transform="translate(188 69) rotate(-9)"/>
+  <use href="#gull" transform="translate(231 46) scale(.66)"/>
+  <use href="#gull" transform="translate(168 43) scale(.55)"/>
+  <g opacity=".78">
+    <path d="M46 225v-51h19v-15h22v-22h11v-18h6V93v26h6v18h10v37h26v-34h19v12h34v-32h9v-14h12v14h8v52h16v-29h12v-9h15v41h24v-22h12v-8h9v66M469 219v-65h26v-26h29v34h12v-52h27v70h23v43" fill="var(--paper)"/>
+    {% for x,y,w in [[62,178,21],[91,140,24],[148,143,14],[174,163,18],[202,125,21],[248,146,21],[278,180,10],[300,157,14],[476,160,14],[498,132,22],[540,115,19],[567,187,16]] %}
+    <path d="M{{ x }} 224V{{ y }}h{{ w }}V224Z" fill="url(#lights)"/>
+    {% endfor %}
+    <path d="M19 229v-24h42v-14h20v13h88v-24h36v12h46v-6h23v25h50v-19h33v14h141v-17h70v24h35v16Z" fill="url(#hatch)"/>
+  </g>
+  <use href="#pier" transform="translate(112 111) scale(.61)"/>
+  <use href="#pier" transform="translate(385 54)"/>
+  <g stroke-width="2.6">
+    <path id="cable" d="M8 188Q76 179 119 114Q245 260 393 57Q479 154 620 160"/>
+    <use href="#cable" transform="translate(12 1)"/>
+    <path d="M16 192Q106 190 157 114Q299 242 454 57Q548 139 618 140"/>
+  </g>
+  <g stroke-width=".9">
+    {% for x in range(0, 220, 13) %}
+    <path d="M393 59L{{ 382-x }} {{ 181+x*0.079 }}M455 59L{{ 467+x }} {{ 174-x*0.08 }}"/>
+    {% endfor %}
+    {% for i in range(1, 34) %}
+    {% set t = i/34 %}
+    <path d="M{{ (119+252*t+22*t*t)|round }} {{ (114+292*t-349*t*t)|round }}V{{ (203-23*t)|round }}"/>
+    {% endfor %}
+    {% for i in range(1, 16) %}
+    <path d="M{{ 393+11*i+0.215*i*i }} {{ (57+12.12*i-0.355*i*i)|round }}V180"/>
+    {% endfor %}
+  </g>
+  <path d="M1 211L617 161v15L1 219Z" fill="var(--paper)" stroke-width="2"/>
+  <path d="M5 214L615 165M10 217L615 172M57 219L591 182" stroke-width="3"/>
+  <path d="M94 231h94m185 17h122m-108 4h85M2 231h351m117 0h140M56 238h209m42 0h70m-353 8h99m21 0h54m46 0h56m197-8h102" />
+  {% for i in range(68) %}
+  <path d="M{{ 13 + (i*137)%553 }} {{ 236+(i*23)%49 }}h{{ 5+(i*29)%49 }}" stroke-width="{{ 0.6 + (i%4)*0.35 }}"/>
+  {% endfor %}
+  <path d="M172 263h88l-11 7h-65Z" fill="currentColor"/>
+  <path d="M215 261l-1-52-26 52Zm4 0v-43l18 43Z" fill="var(--paper)" stroke-width="1.7"/>
+</svg>

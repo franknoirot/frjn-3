@@ -1,0 +1,48 @@
+---
+layout: layouts/base.njk
+wrapper: prose
+---
+{% from "components/list.njk" import cover %}
+{% set note = collections.garden | lookup(page.url) %}
+<article class="h-entry">
+{% if kind != 'pages' %}
+<a class="label" href="/{{ kind }}/">← {{ schemas[kind].label }}</a>
+{% if coverImg %}{{ cover(note) }}{% endif %}
+<h1 class="p-name" style="view-transition-name:title-{{ kind }}-{{ note.slug }}">{{ note.title }}</h1>
+{% endif %}
+{% if kind == "books" %}
+  <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
+  <p class="meta">
+    {% if translator %}Translated by {{ translator }} · {% endif %}
+    {% if firstPublished %}First published in {{ firstPublished }} · {% endif %}
+    {% if pages %}{{ pages }} pages · {% endif %}{{ format }}
+    <br>{{ 'Currently checked out' if isBorrowed else 'Available to borrow' }}
+  </p>
+{% elif kind == "posts" %}
+  <p class="p-summary"><em>{{ description }}</em></p>
+  <p class="meta">{{ category | capitalize }} · {{ growthStage | capitalize }} · Posted {{ created | stamp }}
+  {% if updated and updated | stamp != created | stamp %} · Last tended {{ updated | stamp }}{% endif %}</p>
+{% elif kind == "projects" %}
+  <p>{{ role }} for {{ organization }} · {{ tools }}</p>
+  {% if image %}<img src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
+{% elif kind == "letters" %}
+  <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
+{% endif %}
+<div class="e-content">{{ content | safe }}</div>
+{% if kind == "now" %}<p>– frank, {{ page.fileSlug }}</p>{% endif %}
+{% if kind == "books" %}
+  <h2>Citation</h2>
+  {% include "components/citation.njk" %}
+{% endif %}
+</article>
+{% set links = collections.garden | connections(note) %}
+{% for label, group in {"Linked here": links.outgoing, "Backlinks": links.incoming, "Common ground": links.related} %}
+{% if group.length %}
+<section class="connections">
+  <h2>{{ label }}</h2>
+  {% for n in group %}
+    <a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.shared or n.date %} · {{ (n.shared | join(", ")) if n.shared else (n.date | stamp) }}{% endif %}</small></a>
+  {% endfor %}
+</section>
+{% endif %}
+{% endfor %}

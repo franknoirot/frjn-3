@@ -1,0 +1,15 @@
+---
+title: Search
+wrapper: prose
+---
+<section id="index">
+  <h1>Index</h1>
+  <input type="search" hidden aria-label="Search the garden" placeholder="Titles, topics, authors, tools…">
+  <p role="status"></p>
+  <a href="/colophon/">Colophon <small>Pages</small></a>
+  {% for n in collections.garden %}
+  <a href="{{ n.url }}" data-text="{{ [n.description, n.terms | join(' '), n.stage, n.slug] | join(' ') }}">
+    {{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.author or n.date %} · {{ n.author or (n.date | stamp) }}{% endif %}</small>
+  </a>
+  {% endfor %}
+</section>

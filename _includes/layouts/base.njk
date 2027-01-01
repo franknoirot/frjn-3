@@ -1,37 +1,31 @@
----
-title: Frank Noiro
-description: Writings from Brooklyn, a digital garden.
----
-
+{% set garden = collections.garden %}
+{% set current = garden | lookup(page.url) %}
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{%- if title -%}{{title}} |&nbsp;{%- endif -%}f.noirot's garden</title>
-    <meta name="title" content="{%- if title -%}{{title}} |&nbsp;{%- endif -%}f.noirot's garden" />
-    <meta name="description" content="{{ description }}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">    <link rel="preload" href="/styles/fonts.css" as="style">
-    <link rel="stylesheet" href="/styles/base.css">
-    {% if stylesheet %}
-    <link rel="stylesheet" href="/styles/{{ stylesheet }}.css">
-    {% endif %}
-  </head>
-  <body>
-    {% include 'components/nav.njk' %}
-    <main>
-    {{ content | safe }}
-    </main>
-    {% include 'components/footer.njk' %}
-    <!-- Noise texture -->
-    <svg width="0" height="0" aria-hidden="true">
-      <filter id="grainy" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".537"></feTurbulence>
-        <feColorMatrix type="saturate" values="0"></feColorMatrix>
-        <feBlend mode="multiply" in="SourceGraphic"></feBlend>
-      </filter>
-    </svg>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ current.title or title or schemas[archive].label }}{% if page.url != "/" %} · Frank Noirot{% endif %}</title>
+  <meta name="description" content="{{ description or 'Writings from Brooklyn, a digital garden.' }}">
+  <link rel="stylesheet" href="/styles/base.css">
+  <script type="module" src="/search.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="mark" href="/" aria-label="Frank Noirot, home">f(n)</a>
+    <nav>
+      {% for key in archives %}
+        <a href="/{{ key }}/" {% if key == kind or key == archive %}aria-current="true"{% endif %}>{{ schemas[key].label }}</a>
+      {% endfor %}
+      <a href="/about/" {% if page.url == "/about/" %}aria-current="page"{% endif %}>About</a>
+    </nav>
+    <a id="search" href="/search/">
+      <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg>
+      Search <kbd hidden>⌘ K</kbd>
+    </a>
+  </header>
+  <main id="main" class="{{ wrapper }}">{{ content | safe }}</main>
+  <footer><a href="/">© Frank Noirot</a> <a href="/colophon/">Colophon</a> <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a></footer>
+</body>
 </html>

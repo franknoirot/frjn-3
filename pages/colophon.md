@@ -2,7 +2,7 @@
 title: About this site
 description: Colophon is such a fun but useless term
 layout: layouts/base.njk
-stylesheet: posts
+wrapper: prose
 ---
 
 # Colophon (about this site)
