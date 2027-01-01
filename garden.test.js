@@ -47,3 +47,9 @@ test("a homepage thread can follow a backlink, then cross into a third folder", 
   }
   assert.deepEqual(trails(weave([book, post])), []);
 });
+
+test("card thumbnails use public assets and allow an explicit override", () => {
+  assert.equal(note("post").thumbnail, undefined);
+  assert.equal(note("book", { kind: "books", coverImg: "_assets/cover.jpg" }).thumbnail, "/assets/cover.jpg");
+  assert.equal(note("app", { kind: "projects", image: "app.jpg", thumbnail: "/assets/small.jpg" }).thumbnail, "/assets/small.jpg");
+});

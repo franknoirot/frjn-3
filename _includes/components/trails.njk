@@ -1,21 +1,29 @@
-{% set walks = all | trails %}
+{% set walks = collections.garden | trails %}
 {% if walks.length %}
-<section class="walks" aria-label="Paths through the garden">
-  <div class="guide">
-    <h2>Follow a thread</h2>
-    <button hidden type="button">
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-4q2-3 4-3h2m-3-3 3 3-3 3"/></svg>
-      Shuffle
-    </button>
-  </div>
+<details class="walks">
+  <summary>Follow a thread</summary>
+  <button hidden type="button">Shuffle</button>
   <div aria-live="polite" aria-atomic="true">
   {% for path in walks %}
     <ol {% if not loop.first %}hidden{% endif %}>
       {% for n in path %}
-      <li><a href="{{ n.url }}"><small>{{ n.label }}</small>{{ n.title }}</a></li>
+      <li><a href="{{ n.url }}">{{ n.title }}</a> <small>{{ n.label }}</small></li>
       {% endfor %}
     </ol>
   {% endfor %}
   </div>
-</section>
+</details>
+{% if walks.length > 1 %}
+<script type="module">
+  const walks = document.querySelectorAll(".walks ol")
+  const shuffle = document.querySelector(".walks button")
+  shuffle.hidden = false
+  let current = 0
+  shuffle.onclick = () => {
+    walks[current].hidden = true
+    current = (current + 1 + Math.floor(Math.random() * (walks.length - 1))) % walks.length
+    walks[current].hidden = false
+  }
+</script>
+{% endif %}
 {% endif %}

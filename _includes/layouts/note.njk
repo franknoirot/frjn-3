@@ -1,13 +1,12 @@
 ---
 layout: layouts/base.njk
 ---
-{% from "components/list.njk" import cover %}
 {% set note = collections.garden | lookup(page.url) %}
 <article class="h-entry">
 {% if kind != 'pages' %}
 <a class="label" href="/{{ kind }}/">← {{ schemas[kind].label }}</a>
-{% if coverImg %}{{ cover(note) }}{% endif %}
-<h1 class="p-name" style="view-transition-name:title-{{ kind }}-{{ note.slug }}">{{ note.title }}</h1>
+{% if coverImg %}<img src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
+<h1 class="p-name">{{ note.title }}</h1>
 {% endif %}
 {% if kind == "books" %}
   <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
@@ -44,7 +43,7 @@ layout: layouts/base.njk
 <section class="connections">
   <h2>{{ label }}</h2>
   {% for n in group %}
-    <a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.reason or n.date %} · {{ n.reason or (n.date | stamp) }}{% endif %}</small></a>
+    <div><a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.reason or n.date %} · {{ n.reason or (n.date | stamp) }}{% endif %}</small></a></div>
   {% endfor %}
 </section>
 {% endif %}

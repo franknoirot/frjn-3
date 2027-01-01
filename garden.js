@@ -11,18 +11,25 @@ export const schemas = {
   pages: { label: "Pages", singular: "Page", standalone: true },
 };
 
+function asset(src) {
+  if (!src || /^([a-z]+:|\/)/i.test(src)) return src;
+  return "/assets/" + src.replace(/^_assets\//, "");
+}
+
 export function entry({ data, url, page }) {
   const { kind, title, subject, updated, created, date, tags } = data;
   const fields = schemas[kind].terms?.(data) ?? [];
   const terms = [...fields, ...split(tags)].flat().filter(Boolean)
     .map(s => s.trim().toLowerCase()).filter(t => t && !["book", "post"].includes(t));
+  const image = data.thumbnail || data.coverImg || data.image;
   return {
     kind, url, slug: page.fileSlug, label: schemas[kind].singular || schemas[kind].label,
     title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
     date: updated || created || (kind === "now" ? page.fileSlug : date),
     terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
-    cover: data.coverImg, author: data.author || data.editor, image: data.image,
-    organization: data.organization, to: data.to, links: new Set(),
+    thumbnail: asset(image),
+    author: data.author || data.editor, year: data.firstPublished || data.publishDate,
+    role: data.role, subject, organization: data.organization, to: data.to, links: new Set(),
   };
 }
 
@@ -92,14 +99,15 @@ export function obsidian(md, notes) {
   md.core.ruler.after("inline", "vault", ({ tokens, env }) => {
     for (const block of tokens) for (const token of block.children ?? []) {
       if (token.type === "image") {
-        const src = token.attrGet("src");
-        if (!/^([a-z]+:|\/)/i.test(src)) token.attrSet("src", "/assets/" + src.replace(/^_assets\//, ""));
+        const src = asset(token.attrGet("src"));
+        token.attrSet("src", src);
+        if (env.note) env.note.thumbnail ??= src;
       }
       if (token.type === "link_open") {
         const url = resolve(token.attrGet("href"));
         if (url) {
           token.attrSet("href", url);
-          env.targets?.add(url.split("#")[0]);
+          env.note?.links.add(url.split("#")[0]);
         }
       }
     }

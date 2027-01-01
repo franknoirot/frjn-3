@@ -1,6 +1,5 @@
 ---
 title: Topics
-wrapper: prose
 ---
 <h1>Topics</h1>
 {% set terms = collections.garden | topics %}
@@ -11,7 +10,7 @@ wrapper: prose
 <section class="connections" id="{{ term | slugify }}">
   <h2>{{ term }} <a class="label" href="#main" aria-label="Back to topics">↑</a></h2>
   {% for n in collections.garden | tagged(term) %}
-  <a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }} · {{ n.date | stamp }}</small></a>
+  <div><a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }} · {{ n.date | stamp }}</small></a></div>
   {% endfor %}
 </section>
 {% endfor %}

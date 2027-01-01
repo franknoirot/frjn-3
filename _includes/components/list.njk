@@ -1,33 +1,40 @@
-{% macro cover(n) %}
-<img class="cover" src="/assets/{{ n.cover }}" loading="lazy" alt="{{ n.title }}" title="{{ n.title }} · {{ n.author }}" style="view-transition-name:cover-{{ n.slug }}">
+{% macro card(n, details="") %}
+<article>
+  <a href="{{ n.url }}">
+    {% if n.thumbnail %}<img src="{{ n.thumbnail }}" alt="" loading="lazy"><br>{% endif %}
+    {{ n.title }}
+  </a><br>
+  <small>
+    {{ n.label }}{% if n.date %} · <time>{{ n.date | stamp }}</time>{% endif %}
+    {% if details %}<br>{{ details }}{% endif %}
+  </small>
+</article>
 {% endmacro %}
 
-{% macro rows(notes, shelf=false, wander=false) %}
-<ul class="{{ 'shelf' if shelf else 'rows' }}">
+{% macro posts(n) %}
+  {{ card(n, [n.category | capitalize, n.stage] | select | join(" · ")) }}
+{% endmacro %}
+{% macro books(n) %}
+  {{ card(n, [n.author, n.year] | select | join(" · ")) }}
+{% endmacro %}
+{% macro projects(n) %}
+  {{ card(n, [n.organization, n.role] | select | join(" · ")) }}
+{% endmacro %}
+{% macro letters(n) %}
+  {{ card(n, ("To " + n.to) if n.subject else "") }}
+{% endmacro %}
+{% macro now(n) %}
+  {{ card(n, n.outgoing.length + (" link" if n.outgoing.length == 1 else " links")) }}
+{% endmacro %}
+{% macro pages(n) %}
+  {{ card(n, n.description) }}
+{% endmacro %}
+
+{% macro grid(notes) %}
+{% set types = { posts: posts, books: books, projects: projects, letters: letters, now: now, pages: pages } %}
+<div class="grid">
 {% for n in notes %}
-  <li><a href="{{ n.url }}">
-    {% if shelf %}{{ cover(n) }}
-    {% elif n.image %}<img class="thumb" src="/assets/{{ n.image }}" loading="lazy" alt="">
-    {% endif %}
-    <span>
-      <span style="view-transition-name:title-{{ n.kind }}-{{ n.slug }}">{{ n.title }}</span>
-      {% if n.author %}<small>{{ n.author }}</small>
-      {% elif n.to and n.title != 'Letter to ' + n.to %}<small>To {{ n.to }}</small>
-      {% elif n.image %}<small>{{ n.organization }}</small>
-      {% elif n.stage %}<small>{{ n.category | capitalize }} · {{ n.stage }}</small>{% endif %}
-    </span>
-    {% if n.date and not shelf %}<time>{{ n.date | stamp }}</time>{% endif %}
-  </a>
-  {% if wander %}
-    {% for other in n.across.slice(0, 2) %}
-      <a class="offshoot" href="{{ other.url }}">↳ {{ other.title }} <small>{{ other.label }}</small></a>
-    {% endfor %}
-  {% endif %}
-  </li>
+  {% if types[n.kind] %}{{ types[n.kind](n) }}{% else %}{{ card(n) }}{% endif %}
 {% endfor %}
-</ul>
-{% endmacro %}
-
-{% macro heading(text, key) %}
-<div class="heading"><h2>{{ text }}</h2><a href="/{{ key }}/">All {{ key }} →</a></div>
+</div>
 {% endmacro %}

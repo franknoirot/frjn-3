@@ -2,7 +2,6 @@
 title: About this site
 description: Colophon is such a fun but useless term
 layout: layouts/base.njk
-wrapper: prose
 ---
 
 # Colophon (about this site)
@@ -13,7 +12,7 @@ I mostly write my posts in [Obsidian](https://obsidian.md). I respect what they'
 
 ## Design
 
-On the front page, the light moves across the paper with the hour in Brooklyn. Shuffle a thread to change the colors. The grain comes from an SVG noise filter. The text is set in Georgia and the labels in Overpass by Delve Withrington via [Nerd Fonts](https://www.programmingfonts.org/#overpass).
+The front page puts all the public notes in one grid. A book shows its cover, a project shows its screenshot, and other notes use the first image in the text when there is one.
 
 ## Tech
 

@@ -9,7 +9,7 @@ export default function (config) {
   config.setIncludesDirectory("../../_includes");
   config.addPassthroughCopy({
     "content/public/_assets": "assets",
-    "_includes/styles": "styles",
+    "_includes/styles/base.css": "styles/base.css",
     "_includes/search.js": "search.js",
   });
   config.addPlugin(syntaxHighlight);
@@ -39,7 +39,7 @@ export default function (config) {
   config.addCollection("garden", api => {
     const items = api.getAll().filter(item => item.data.kind);
     notes = items.map(entry);
-    items.forEach(({ page }, i) => markdown.parse(page.rawInput, { targets: notes[i].links }));
+    items.forEach(({ page }, i) => markdown.parse(page.rawInput, { note: notes[i] }));
     const time = n => Date.parse(n.date) || 0;
     return weave(notes.sort((a, b) => time(b) - time(a)));
   });
