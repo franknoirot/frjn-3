@@ -11,6 +11,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ current.title or title or topic or schemas[archive].label }}{% if page.url != "/" %} · Frank Noirot{% endif %}</title>
   <meta name="description" content="{{ description or 'Writings from Brooklyn, a digital garden.' }}">
+  <link rel="site.standard.publication" href="{{ publicationUri }}">
+  {% if current %}{% set documentUri = current | documentUri %}
+  {% if documentUri %}<link rel="site.standard.document" href="{{ documentUri }}">{% endif %}{% endif %}
   <link rel="stylesheet" href="/styles/base.css">
   <script type="module" src="/search.js"></script>
   <script>{% include "transitions.js" %}</script>

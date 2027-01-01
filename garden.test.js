@@ -1,3 +1,5 @@
+import { blueskyPost, blueskyCard } from "./bluesky.js";
+import { documentRecord, records, site } from "./standard.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { entry, weave } from "./garden.js";
@@ -57,8 +59,6 @@ test("card thumbnails use public assets and allow an explicit override", () => {
   assert.equal(note("app", { kind: "projects", image: "app.jpg", thumbnail: "/assets/small.jpg" }).thumbnail, "/assets/small.jpg");
 });
 
-import { blueskyPost, blueskyCard } from "./bluesky.js";
-
 test("Bluesky embeds resolve handles and fall back for unavailable or labelled posts", async () => {
   const url = "https://bsky.app/profile/author.test/post/abc";
   const uri = "at://did:plc:example/app.bsky.feed.post/abc";
@@ -83,4 +83,26 @@ test("Bluesky cards escape remote text and only load images from the Bluesky CDN
   }, s => s.replaceAll("<", "&lt;"));
   assert.match(card, /alt="A photo"/);
   assert.doesNotMatch(card, /<script>|other.test/);
+});
+
+test("Standard.site identity survives edits and distinguishes posts published the same day", () => {
+  const created = "2025-04-12";
+  const post = note("post", { created });
+  const edited = note("post", { created, updated: "2025-05-01", title: "New title" });
+  const result = documentRecord(edited);
+  assert.equal(result.uri, documentRecord(post).uri);
+  assert.match(result.uri, /\/site\.standard\.document\/[234567a-z]{13}$/);
+  assert.notEqual(result.uri, documentRecord(note("other", { created })).uri);
+  assert.equal(result.value.publishedAt, created + "T00:00:00.000Z");
+  assert.equal(result.value.updatedAt, "2025-05-01T00:00:00.000Z");
+  assert.equal(result.value.site, site);
+  assert.throws(() => records([post, edited]), /Duplicate/);
+});
+
+test("only Posts and Now supply document metadata, with no note bodies", () => {
+  const all = records([note("2026-12-31", { kind: "now" }), note("book", { kind: "books" })]);
+  assert.equal(all.length, 2);
+  assert.equal(all[0].uri, site);
+  assert.equal(all[1].value.publishedAt, "2026-12-31T00:00:00.000Z");
+  assert.ok(!("content" in all[1].value));
 });

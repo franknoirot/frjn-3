@@ -1,3 +1,4 @@
+import { site, documentRecord, records } from "./standard.js";
 import { bluesky } from "./bluesky.js";
 import { globSync } from "glob";
 import { readFileSync } from "node:fs";
@@ -20,6 +21,13 @@ export default function (config) {
   });
   config.addPlugin(syntaxHighlight);
   config.addGlobalData("schemas", schemas);
+  config.addGlobalData("publicationUri", site);
+  config.addFilter("documentUri", note => documentRecord(note)?.uri);
+  config.addFilter("standardRecords", notes => JSON.stringify(records(notes)));
+  config.addTemplate("publication.njk", site, { layout: false, permalink: "/.well-known/site.standard.publication" });
+  config.addTemplate("standard.njk", "{{ collections.garden | standardRecords | safe }}", {
+    layout: false, permalink: "/standard.json",
+  });
   config.addGlobalData("archives", Object.keys(schemas).filter(k => !schemas[k].standalone));
   config.addGlobalData("layout", "layouts/base.njk");
   config.addWatchTarget("pages", { resetConfig: true });

@@ -25,6 +25,7 @@ export function entry({ data, url, page }) {
   return {
     kind, url, slug: page.fileSlug, label: schemas[kind].singular || schemas[kind].label,
     title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
+    created: kind === "now" ? page.fileSlug : created,
     date: updated || created || (kind === "now" ? page.fileSlug : date),
     terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
     thumbnail: asset(image),
