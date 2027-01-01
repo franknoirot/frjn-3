@@ -1,18 +1,18 @@
 const link = document.querySelector("#search")
-let trigger = link
+const dialog = document.querySelector("body > dialog")
 const index = document.querySelector("#index")
 
 function activate(list) {
   const input = list.querySelector("input")
   const results = [...list.querySelectorAll("a")]
+  const texts = results.map(a => (a.textContent + " " + (a.dataset.text || "")).toLowerCase())
   const empty = list.querySelector(".results p")
   input.hidden = false
   input.oninput = () => {
     const words = input.value.trim().toLowerCase().split(/\s+/)
     let count = 0
-    for (const link of results) {
-      const text = (link.textContent + " " + (link.dataset.text || "")).toLowerCase()
-      link.hidden = !words.every(word => text.includes(word))
+    for (const [i, link] of results.entries()) {
+      link.hidden = !words.every(word => texts[i].includes(word))
       if (!link.hidden) count++
     }
     list.querySelector('[role="status"]').textContent = count
@@ -30,48 +30,40 @@ function activate(list) {
       next.focus()
     }
   }
+  input.oninput()
+  return input
+}
+
+if (index) index.querySelector("input").value = new URLSearchParams(location.search).get("q") || ""
+let input = index && activate(index)
+if (input) input.focus()
+
+async function openSearch() {
+  if (!input) {
+    const page = await fetch(link.href)
+    if (!page.ok) throw new Error(page.statusText)
+    const doc = new DOMParser().parseFromString(await page.text(), "text/html")
+    if (!input) input = activate(dialog.appendChild(doc.querySelector("#index")))
+  }
+  if (dialog && !dialog.open) dialog.showModal()
   input.focus()
   input.select()
-  input.oninput()
 }
 
-if (index) {
-  const input = index.querySelector("input")
-  input.value = new URLSearchParams(location.search).get("q") || ""
-  activate(index)
-} else if (window.HTMLDialogElement) {
-  trigger = document.createElement("button")
-  trigger.id = link.id
-  trigger.setAttribute("aria-haspopup", "dialog")
-  trigger.append(...link.childNodes)
-  link.replaceWith(trigger)
-  const dialog = document.createElement("dialog")
-  dialog.setAttribute("aria-label", "Search")
-  dialog.setAttribute("closedby", "any")
-  document.body.append(dialog)
-  trigger.onclick = async () => {
-    try {
-      if (!dialog.querySelector("input")) {
-        const page = await fetch(link.href)
-        const doc = new DOMParser().parseFromString(await page.text(), "text/html")
-        if (!dialog.querySelector("input")) dialog.append(doc.querySelector("#index"))
-      }
-      dialog.showModal()
-      activate(dialog.querySelector("#index"))
-    } catch {
-      location.assign(link.href)
-    }
-  }
-}
-
-const hint = trigger.querySelector("kbd")
-if (hint) hint.hidden = false
-if (hint && !navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
-document.addEventListener("keydown", event => {
-  if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+if (index || dialog?.showModal) {
+  const hint = link.querySelector("kbd")
+  hint.hidden = false
+  if (!navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
+  if (dialog) link.setAttribute("aria-haspopup", "dialog")
+  link.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    const list = index || document.querySelector("dialog[open] #index")
-    if (list) activate(list)
-    else trigger.click()
+    openSearch().catch(() => location.assign(link.href))
   }
-})
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+      event.preventDefault()
+      link.click()
+    }
+  })
+}

@@ -40,6 +40,7 @@
     </nav>
     <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
   </header>
+  {% if page.url != "/search/" %}<dialog aria-label="Search" closedby="any"></dialog>{% endif %}
   <main id="main"{% if kind or prose %} class="reading"{% endif %}>
     {% if gridView %}
       {% from "components/list.njk" import grid %}

@@ -33,7 +33,7 @@ footer a { color: #585c68; padding-block: .4rem; text-decoration-color: #b5b8c4;
 footer a:is(:hover, :focus-visible) { color: #0000ee; text-decoration: underline }
 footer nav { gap: 1.1rem }
 
-#search { margin-left: 1rem }
+#search { margin-left: 1rem; text-decoration: none }
 #search, #index button {
   padding: .35rem .65rem;
   font: inherit;
