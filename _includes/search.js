@@ -5,6 +5,7 @@ const index = document.querySelector("#index")
 function activate(list) {
   const input = list.querySelector("input")
   const results = [...list.querySelectorAll("a")]
+  const empty = list.querySelector(".results p")
   input.hidden = false
   input.oninput = () => {
     const words = input.value.trim().toLowerCase().split(/\s+/)
@@ -14,20 +15,30 @@ function activate(list) {
       link.hidden = !words.every(word => text.includes(word))
       if (!link.hidden) count++
     }
-    list.querySelector('[role="status"]').textContent = count ? count + " found" : "No matches"
+    list.querySelector('[role="status"]').textContent = count
+    empty.hidden = count > 0
+    list.querySelector(".results").scrollTop = 0
   }
-  input.onkeydown = event => {
-    if (event.key === "Enter") list.querySelector("a:not([hidden])")?.click()
+  list.onkeydown = event => {
+    if (event.isComposing) return
+    if (event.key === "Enter" && event.target === input) list.querySelector("a:not([hidden])")?.click()
+    if (!["ArrowDown", "ArrowUp"].includes(event.key) || event.target.matches("button")) return
+    const visible = [input, ...results.filter(link => !link.hidden)]
+    const next = visible[visible.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : -1)]
+    if (next) {
+      event.preventDefault()
+      next.focus()
+    }
   }
   input.focus()
   input.select()
+  input.oninput()
 }
 
 if (index) {
   const input = index.querySelector("input")
   input.value = new URLSearchParams(location.search).get("q") || ""
   activate(index)
-  input.oninput()
 } else if (window.HTMLDialogElement) {
   trigger = document.createElement("button")
   trigger.id = link.id
@@ -36,7 +47,7 @@ if (index) {
   link.replaceWith(trigger)
   const dialog = document.createElement("dialog")
   dialog.setAttribute("aria-label", "Search")
-  dialog.innerHTML = '<form method="dialog"><button>Close</button></form>'
+  dialog.setAttribute("closedby", "any")
   document.body.append(dialog)
   trigger.onclick = async () => {
     try {
@@ -46,7 +57,7 @@ if (index) {
         if (!dialog.querySelector("input")) dialog.append(doc.querySelector("#index"))
       }
       dialog.showModal()
-      activate(dialog)
+      activate(dialog.querySelector("#index"))
     } catch {
       location.assign(link.href)
     }
@@ -59,7 +70,8 @@ if (hint && !navigator.platform.includes("Mac")) hint.textContent = "Ctrl K"
 document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key === "k") {
     event.preventDefault()
-    if (index) activate(index)
+    const list = index || document.querySelector("dialog[open] #index")
+    if (list) activate(list)
     else trigger.click()
   }
 })

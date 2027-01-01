@@ -17,13 +17,13 @@ body > header > :first-child { margin-right: auto }
 .trail h1 { overflow-wrap: anywhere; text-wrap: balance }
 .trail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #585c68 }
 body > header :is(h1, .view-title) { margin-block: 0; font-size: clamp(1.5rem, 4vw, 2rem) }
-body > header sup, .topics sup { font-size: .65em; color: #585c68 }
+body > header sup, .topics sup, #index sup { font-size: .65em; color: #585c68 }
 nav a { z-index: 1; background: white; color: #202334; text-underline-offset: .2em }
 nav a[aria-current] { text-shadow: .025em 0, -.025em 0; text-decoration: none }
 nav a.linked, nav a.linked sup, nav a:hover { color: #0000ee }
 nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant-numeric: tabular-nums }
-#search {
-  margin-left: 1rem;
+#search { margin-left: 1rem }
+#search, #index button {
   padding: .35rem .65rem;
   font: inherit;
   color: #202334;
@@ -32,7 +32,7 @@ nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant
   border-radius: .4rem;
   cursor: pointer;
 }
-#search:hover { background: #e7e9ef }
+#search:hover, #index button:hover { background: #e7e9ef }
 #search kbd { color: #585c68; margin-left: .5rem }
 @media (max-width: 54rem) {
   body > header nav { order: 1; width: 100%; justify-content: flex-end }
@@ -47,6 +47,64 @@ nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant
   .trail span, #search kbd { display: none }
   body > header .trail .view-title { font-size: 1.2rem }
 }
+
+/* The command dialog and the standalone index share one list. */
+dialog:has(#index) {
+  width: min(38rem, 94vw);
+  max-width: none;
+  margin: 8vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: .8rem;
+  box-shadow: 0 12px 60px #20233433;
+}
+dialog::backdrop { background: #20233440; backdrop-filter: blur(3px) }
+body:has(dialog:modal) { overflow: hidden }
+#index { color: #202334; max-width: 38rem; margin: auto }
+dialog #index { display: flex; flex-direction: column; max-height: 82dvh }
+#index header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+  padding: 1.1rem 1.25rem .65rem;
+  background: white;
+}
+#index h1 { font-size: 1.45rem; margin: 0 auto 0 0 }
+#index button { font-size: .875rem }
+main #index form { display: none }
+main #index header { position: sticky; top: 0 }
+main #index .results a { scroll-margin-top: 7rem }
+#index input {
+  width: 100%;
+  padding: .65rem .75rem;
+  border: 1px solid #c9cbd4;
+  border-radius: .4rem;
+  font: 1rem sans-serif;
+  color: inherit;
+}
+#index input:focus-visible { outline: 2px solid #0000ee; outline-offset: 1px }
+dialog .results { overflow-y: auto; overscroll-behavior: contain }
+.results { padding: 0 .55rem .6rem }
+.results a:not([hidden]) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem .7rem;
+  border-radius: .4rem;
+  font: bold 1.05rem/1.25 Georgia, serif;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.results small { display: block; font: .8rem/1.4 sans-serif; color: #585c68 }
+.results span small { margin-top: .18rem }
+.results a > small { flex: none }
+.results a:is(:hover, :focus-visible) { background: #f3f4f7; color: #0000ee }
+.results a:focus-visible { outline: 2px solid #0000ee; outline-offset: -2px }
+.results p { padding: 0 .7rem; color: #585c68 }
+
 .topics { columns: 13rem; list-style: none; padding: 0; line-height: 1.8 }
 .topics li { break-inside: avoid }
 main > .grid ~ p { max-width: 65ch; margin-top: 2rem }
@@ -294,6 +352,8 @@ img { max-width: 100%; max-height: 90vh }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
+  dialog[open] { animation: arrive .13s ease-out }
+
   ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
   /* Frank stays in place as the rest of the heading changes. */
   .frank, .view-title { display: inline-block }
