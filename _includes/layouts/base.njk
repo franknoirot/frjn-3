@@ -15,14 +15,20 @@
 </head>
 <body>
   <header>
-    {% if gridView %}
-    <h1{% if not archive %} class="h-card"{% endif %}>
-      <a href="/" title="All entries">{{ title or schemas[archive].label }}</a> <sup>{{ notes.length }}</sup>
-    </h1>
+    {% if page.url == "/" %}
+    <h1 class="h-card">{{ title }} <sup>{{ garden.length }}</sup></h1>
     {% else %}
-    <a href="/">Frank Noirot</a>
+    <div class="trail" role="navigation" aria-label="Breadcrumb">
+      <a href="/" aria-label="Frank, home" title="Home">Frank</a>
+      {% if archive %}
+      <h1 aria-current="page">{{ schemas[archive].label }} <sup>{{ notes.length }}</sup></h1>
+      {% elif kind and not schemas[kind].standalone %}
+      <a href="/{{ kind }}/">{{ schemas[kind].label }}</a>
+      <span aria-current="page">{{ current.title }}</span>
+      {% endif %}
+    </div>
     {% endif %}
-    <nav>
+    <nav aria-label="Categories">
       {% for key in archives %}
         <a data-category href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }} <sup>{{ garden | section(key) | length }}</sup></a>
       {% endfor %}

@@ -4,7 +4,6 @@ layout: layouts/base.njk
 {% set note = collections.garden | lookup(page.url) %}
 <article class="h-entry" data-kind="{{ kind }}">
 {% if kind != 'pages' %}
-<a class="label" href="/{{ kind }}/">← {{ schemas[kind].label }}</a>
 <div class="lead">
 {% if coverImg %}<img class="cover" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
 <div class="title-page">
