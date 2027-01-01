@@ -1,4 +1,4 @@
-import { threadHover } from "./thread-hover.js"
+const touch = matchMedia("(hover: none), (pointer: coarse)").matches
 
 const svg = document.querySelector(".threads")
 const grid = svg.parentElement
@@ -28,42 +28,18 @@ for (const card of cards) {
       }
       neighbors.get(other).push(card)
     } else if (!neighbors.has(other)) continue
-    const path = document.createElementNS(svg.namespaceURI, "path")
-    svg.append(path)
-    edges.push({ card, other, path, urls, names: urls.map(url => titles[url]) })
+    edges.push({ card, other, urls, names: urls.map(url => titles[url]) })
   }
   neighbors.set(card, [...targets.keys()])
 }
 
-function draw() {
-  const box = grid.getBoundingClientRect()
-  const curves = edges.map(({ card, other }) => {
-    const rect = other.getBoundingClientRect()
-    const x = rect.left + rect.width / 2 - box.left
-    const y = rect.bottom - box.top
-    const u = card.offsetLeft + card.offsetWidth / 2
-    const v = card.offsetTop
-    if (other.matches("article") && other.offsetTop === v) {
-      const start = x + other.offsetWidth / 2
-      const end = u - card.offsetWidth / 2
-      const depth = Math.min((end - start) / 4, 48)
-      return `M${start} ${v + 20} Q${(start + end) / 2} ${v + depth + 20} ${end} ${v + 20}`
-    }
-    // Fan out short header threads so each has room for a pointer.
-    if (other.matches("a")) {
-      const lane = (sections.indexOf(other) + 1) / (sections.length + 1)
-      const end = card.offsetLeft + card.offsetWidth * lane
-      const mid = y + (v - y) * (1 - lane)
-      return `M${x} ${y} C${x} ${mid} ${end} ${mid} ${end} ${v}`
-    }
-    const mid = (y + v) / 2
-    const bend = x === u ? Math.min((v - y) / 8, 90) : 0
-    return `M${x} ${y} C${x + bend} ${mid} ${u + bend} ${mid} ${u} ${v}`
-  })
-  edges.forEach((edge, i) => {
-    edge.path.setAttribute("d", curves[i])
-    edge.curve = new Path2D(curves[i])
-  })
+// Follow only the destinations bundled into this category thread.
+function destination(edge) {
+  const url = new URL(edge.other.href)
+  url.searchParams.set("from", edge.card.querySelector("a").pathname)
+  const all = edge.card.dataset.links.split(" ").filter(link => link.startsWith(url.pathname))
+  if (edge.urls.length < all.length) for (const target of edge.urls) url.searchParams.append("to", target)
+  return url
 }
 
 // A category thread carries its source URL. Backlinks give us the entire
@@ -94,14 +70,21 @@ function highlight(card) {
   const routes = edges.filter(edge => landing
     ? (edge.other === source && matches.includes(edge.card)) || (edge.card === source && matches.includes(edge.other))
     : edge.card === card || edge.other === card)
-  for (const edge of edges) edge.path.classList.toggle("linked", routes.includes(edge))
+  for (const edge of edges) edge.path?.classList.toggle("linked", routes.includes(edge))
   return routes
 }
 
-threadHover(grid, edges, highlight)
+let draw
+if (touch) {
+  const { threadTouch } = await import("./thread-touch.js")
+  draw = threadTouch(grid, cards, highlight, destination, landing && matches[0])
+} else {
+  const { threadHover } = await import("./thread-hover.js")
+  draw = threadHover(grid, edges, sections, highlight, destination)
+}
 draw()
 if (landing) {
-  matches[0].querySelector("a").focus({ preventScroll: true })
+  matches[0].querySelector(touch ? ".knot" : "a").focus({ preventScroll: true })
   matches[0].scrollIntoView({ block: "center" })
 }
 if (window.ResizeObserver) {

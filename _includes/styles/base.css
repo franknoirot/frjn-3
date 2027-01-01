@@ -284,6 +284,82 @@ img { max-width: 100%; max-height: 90vh }
   .threads path { transition: stroke-opacity 160ms, stroke-width 160ms }
 }
 
+/* On touch screens the margin carries the thread between rows. */
+.grid.margins {
+  padding-left: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+  row-gap: .5rem;
+  align-items: stretch;
+}
+.margins article { position: relative; padding-bottom: 44px; background: transparent }
+.margins .books:is(:hover, :focus-within) img + .caption { inset: 0; opacity: 0; position: absolute }
+.margins.following article { outline: none; background: transparent }
+.margins.following article:not(.origin, .linked) { opacity: 1 }
+.margins.following article:not(.origin, .linked) .summary { opacity: .42 }
+.margins.following article:not(.origin, .linked) .knot { color: #a4a5b4 }
+.margins.following .threads path { stroke-opacity: .68; stroke-width: 1.5 }
+.knot, .walk button, .walk a {
+  border: none;
+  background: white;
+  color: #424674;
+  font: .85rem sans-serif;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .45rem;
+}
+.knot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(transparent 15%, white 15% 85%, transparent 85%);
+}
+.knot::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 14px;
+  vertical-align: middle;
+  margin-right: .2rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 11C10 11 14 2 9 2S6 12 19 6' stroke='black' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+}
+.margins :is(.origin, .linked) .knot { color: #0000ee }
+.margins .origin .knot { font-weight: bold }
+.margins .origin .summary { outline: 2px solid #0000ee; outline-offset: 3px }
+.walk:not([hidden]) {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  z-index: 3;
+  flex-wrap: wrap;
+  inset: auto 0 0;
+  padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom));
+  background: white;
+  box-shadow: 0 -3px 18px #20233416;
+}
+.walk section { order: -1; width: 100%; display: flex; overflow-x: auto }
+.walk section a { white-space: nowrap; line-height: 44px; flex: none; color: #0000ee }
+.walk img { display: block; max-height: 2rem; max-width: 2rem; margin: auto }
+.walk div { flex: 1 0 1px; display: flex; overflow-x: auto; scrollbar-width: none }
+.walk div > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 8rem;
+  flex: none;
+  line-height: 44px;
+}
+.walk div button { font: italic 1rem Georgia, serif; max-width: 5rem }
+.walk div button:last-of-type { color: #202334; max-width: 72% }
+.walk div button:only-child { max-width: 100% }
+.walk div button + button { box-shadow: inset 1px 0 #e7e9ef }
+.walk button:disabled { color: #babac4 }
+.walk > button { white-space: nowrap }
+.walk > button:last-of-type { font-size: 1.4rem }
+body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
+
 /* One reading column for the public notes and colophon. */
 .reading {
   width: min(44rem, 94%);

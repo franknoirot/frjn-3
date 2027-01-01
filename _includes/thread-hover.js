@@ -1,12 +1,13 @@
 // Test a wider stroke of the same curve without putting a hit target over
 // the notes. A pointer can stop anywhere on the thread and still scroll.
-export function threadHover(grid, edges, highlight) {
+export function threadHover(grid, edges, sections, highlight, destinationUrl) {
   const surface = document.body
   const endpoint = ".grid article, nav a[data-thread]"
   // Paint just the aimed path above intervening cards. Keep the rest behind them.
   const threads = grid.querySelector(".threads")
   const raised = grid.appendChild(threads.cloneNode(false))
   raised.classList.add("raised")
+  for (const edge of edges) edge.path = threads.appendChild(document.createElementNS(threads.namespaceURI, "path"))
   const pen = document.createElement("canvas").getContext("2d")
   const hint = document.body.appendChild(document.createElement("span"))
   hint.hidden = true
@@ -66,13 +67,7 @@ export function threadHover(grid, edges, highlight) {
     if (!edge) return
     event.preventDefault()
     if (edge.other.hasAttribute("data-category")) {
-      const url = new URL(edge.other.href)
-      url.searchParams.set("from", edge.card.querySelector("a").pathname)
-      // A topic can show some neighbors in a category and bundle only
-      // the rest into the header thread. Land on that exact subset.
-      const all = edge.card.dataset.links.split(" ").filter(link => link.startsWith(url.pathname))
-      if (edge.urls.length < all.length) for (const target of edge.urls) url.searchParams.append("to", target)
-      location.assign(url)
+      location.assign(destinationUrl(edge))
       return
     }
     const target = otherEnd(edge, event)
@@ -164,4 +159,36 @@ export function threadHover(grid, edges, highlight) {
     showDestination()
   }, { passive: true })
   window.addEventListener("resize", showDestination)
+  return () => draw(grid, edges, sections)
+}
+
+function draw(grid, edges, sections) {
+  const box = grid.getBoundingClientRect()
+  const curves = edges.map(({ card, other }) => {
+    const rect = other.getBoundingClientRect()
+    const x = rect.left + rect.width / 2 - box.left
+    const y = rect.bottom - box.top
+    const u = card.offsetLeft + card.offsetWidth / 2
+    const v = card.offsetTop
+    if (other.matches("article") && other.offsetTop === v) {
+      const start = x + other.offsetWidth / 2
+      const end = u - card.offsetWidth / 2
+      const depth = Math.min((end - start) / 4, 48)
+      return `M${start} ${v + 20} Q${(start + end) / 2} ${v + depth + 20} ${end} ${v + 20}`
+    }
+    // Fan out short header threads so each has room for a pointer.
+    if (other.matches("a")) {
+      const lane = (sections.indexOf(other) + 1) / (sections.length + 1)
+      const end = card.offsetLeft + card.offsetWidth * lane
+      const mid = y + (v - y) * (1 - lane)
+      return `M${x} ${y} C${x} ${mid} ${end} ${mid} ${end} ${v}`
+    }
+    const mid = (y + v) / 2
+    const bend = x === u ? Math.min((v - y) / 8, 90) : 0
+    return `M${x} ${y} C${x + bend} ${mid} ${u + bend} ${mid} ${u} ${v}`
+  })
+  edges.forEach((edge, i) => {
+    edge.path.setAttribute("d", curves[i])
+    edge.curve = new Path2D(curves[i])
+  })
 }

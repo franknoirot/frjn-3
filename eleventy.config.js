@@ -11,6 +11,7 @@ export default function (config) {
     "content/public/_assets": "assets",
     "_includes/styles/stamp.svg": "styles/stamp.svg",
     "_includes/styles/base.css": "styles/base.css",
+    "_includes/thread-touch.js": "thread-touch.js",
     "_includes/thread-hover.js": "thread-hover.js",
     "_includes/threads.js": "threads.js",
     "_includes/search.js": "search.js",
