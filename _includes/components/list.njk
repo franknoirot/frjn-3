@@ -2,23 +2,28 @@
 <img class="cover" src="/assets/{{ n.cover }}" loading="lazy" alt="{{ n.title }}" title="{{ n.title }} · {{ n.author }}" style="view-transition-name:cover-{{ n.slug }}">
 {% endmacro %}
 
-{% macro rows(notes, shelf=false) %}
+{% macro rows(notes, shelf=false, wander=false) %}
 <ul class="{{ 'shelf' if shelf else 'rows' }}">
 {% for n in notes %}
   <li><a href="{{ n.url }}">
     {% if shelf %}{{ cover(n) }}
     {% elif n.image %}<img class="thumb" src="/assets/{{ n.image }}" loading="lazy" alt="">
-    {% elif n.stage %}<img class="stage" src="/assets/{{ n.stage }}-tiny.webp" alt="{{ n.stage }}" title="{{ n.stage }}">
     {% endif %}
     <span>
       <span style="view-transition-name:title-{{ n.kind }}-{{ n.slug }}">{{ n.title }}</span>
       {% if n.author %}<small>{{ n.author }}</small>
       {% elif n.to and n.title != 'Letter to ' + n.to %}<small>To {{ n.to }}</small>
       {% elif n.image %}<small>{{ n.organization }}</small>
-      {% elif n.stage %}<small>{{ n.category | capitalize }}</small>{% endif %}
+      {% elif n.stage %}<small>{{ n.category | capitalize }} · {{ n.stage }}</small>{% endif %}
     </span>
     {% if n.date and not shelf %}<time>{{ n.date | stamp }}</time>{% endif %}
-  </a></li>
+  </a>
+  {% if wander %}
+    {% for other in n.across.slice(0, 2) %}
+      <a class="offshoot" href="{{ other.url }}">↳ {{ other.title }} <small>{{ other.label }}</small></a>
+    {% endfor %}
+  {% endif %}
+  </li>
 {% endfor %}
 </ul>
 {% endmacro %}

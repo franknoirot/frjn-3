@@ -11,12 +11,12 @@ title: Frank Noirot
     <a class="u-url" href="/about/">About me →</a>
     <a href="https://bsky.app/profile/franknoirot.co" rel="me">Bluesky ↗</a>
   </div>
-  {% include "components/brooklyn.njk" %}
+  {% include "components/trails.njk" %}
 </section>
 <div class="columns">
   <div>
     {{ heading("Recently tended", "posts") }}
-    {{ rows(all | section("posts", 7)) }}
+    {{ rows(all | section("posts", 6), false, true) }}
     {{ heading("Public letters", "letters") }}
     {{ rows(all | section("letters", 2)) }}
   </div>
@@ -24,7 +24,7 @@ title: Frank Noirot
     {{ heading("On the shelf", "books") }}
     {{ rows(all | section("books", 3), true) }}
     {{ heading("Projects", "projects") }}
-    {{ rows(all | section("projects", 3)) }}
+    {{ rows(all | section("projects", 3), false, true) }}
     {% set latest = (all | section("now"))[0] %}
     {% if latest %}
       <div class="heading"><h2>Now</h2><a href="/now/">All updates →</a></div>
@@ -32,3 +32,20 @@ title: Frank Noirot
     {% endif %}
   </div>
 </div>
+
+<script type="module">
+  const hour = new Intl.DateTimeFormat("en", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" })
+  document.body.style.setProperty("--sun", (20 + Number(hour.format(new Date())) * 2.5) + "%")
+  const walks = [...document.querySelectorAll(".walks ol")]
+  if (walks.length > 1) {
+    const shuffle = document.querySelector(".walks button")
+    shuffle.hidden = false
+    let current = 0
+    shuffle.onclick = () => {
+      walks[current].hidden = true
+      current = (current + 1 + Math.floor(Math.random() * (walks.length - 1))) % walks.length
+      walks[current].hidden = false
+      document.body.style.setProperty("--tint", (current * 47 % 360) + "deg")
+    }
+  }
+</script>

@@ -41,29 +41,28 @@ h1, h2, h3 { font-weight: normal; line-height: 1.1; letter-spacing: -.035em }
 h1 { font-size: clamp(2.4rem, 5vw, 4.25rem); margin: .85em 0 .45em }
 h2 { font-size: clamp(1.8rem, 3vw, 2.25rem); margin: 1.5em 0 .5em }
 sup, .meta, small, time, .label { font: .93rem/1.4 var(--sans); color: var(--muted) }
-.intro { display: grid; grid-template-columns: 45% 55%; align-items: center; padding: 3rem 0; border-bottom: 1px solid }
+.intro { display: grid; grid-template-columns: 45% 49%; justify-content: space-between; align-items: center; padding: 3rem 0; border-bottom: 1px solid }
 .intro h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); margin: 0; letter-spacing: -.055em; word-spacing: .07em }
 .intro p { max-width: 23em; margin: .65em 0; text-wrap: pretty }
 .intro a, .heading a { font: 1rem var(--sans); color: var(--red) }
 .intro a { display:inline-block; margin: .6em 1.25em 0 0 }
-.city { width: 100%; color: #283e36 }
 .columns { display: grid; grid-template-columns: 1.52fr 1fr; gap: 7% }
 .heading { justify-content: space-between; align-items: baseline; margin: 2.6rem 0 .4rem; gap: .5rem }
 .heading h2 { margin: 0 }
 .rows, .shelf { padding: 0; margin: 0; list-style: none }
+.rows li { border-bottom: 1px solid var(--rule); padding: 1.15rem 0 }
 .rows a {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1.15rem 0;
   line-height: 1.25;
   font-size: 1.34rem;
-  border-bottom: 1px solid var(--rule);
 }
+.rows .offshoot { display: block; font: .97rem/1.4 var(--sans); color: var(--red); margin-top: .45rem }
+.offshoot small { display: inline; margin-left: .5em; font-size: .84em }
 .rows span span, .shelf span span, small { display: block }
 small { margin-top: .3em }
 time { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums }
-.stage { width: 2rem }
 .thumb { width: 23%; aspect-ratio: 1.45; object-fit: cover; border: 1px solid var(--rule) }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 2rem; margin-top: 1.6rem }
 .shelf a { display: block; font-size: 1.1rem; line-height: 1.2 }
@@ -92,7 +91,6 @@ button { float: right; cursor: pointer }
 input { width: 100%; position: sticky; top: 0 }
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark; --ink: #faf5df; --red: #ff8867; --rule: #47564f; --paper: #16241f; --muted: #b5beb6 }
-  .city { color: var(--ink) }
 }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
@@ -114,10 +112,58 @@ input { width: 100%; position: sticky; top: 0 }
   nav { flex-wrap: wrap; order: 3; width: 100%; justify-content: space-between; gap: .25rem; font-size: .94rem }
   .intro, .columns { display: block }
   .intro { padding: 2rem 0 1rem }
-  .city { display: block; max-width: 30rem; margin: 1.5rem auto 0 }
   .rows a { font-size: 1.15rem }
   time, small { font-size: .82rem }
-  .stage { width: 1.55rem }
   .shelf { grid-template-columns: repeat(2, 1fr) }
   footer { flex-wrap: wrap; gap: .75rem; font-size: .9rem }
+}
+
+@media (prefers-color-scheme: light) {
+  body:has(.intro) { --red: #a12e19; --muted: #47524b }
+}
+/* The sky is printed behind the type, so the ink keeps its color. */
+body:has(.intro)::before, body:has(.intro)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+body:has(.intro)::before {
+  height: 50rem;
+  background:
+    radial-gradient(ellipse 34% 40% at var(--sun, 45%) 26%, #ffcd8799, transparent),
+    radial-gradient(ellipse 45% 47% at 90% 8%, #acb2ff99, transparent),
+    radial-gradient(ellipse 39% 45% at 66% 43%, #ffa69880, transparent),
+    radial-gradient(ellipse 45% 42% at 4% 0%, #85c9c380, transparent),
+    radial-gradient(ellipse 29% 30% at 96% 55%, #74d6bd70, transparent);
+  filter: hue-rotate(var(--tint, 0deg));
+}
+body:has(.intro)::after { background: url(grain.svg); position: fixed }
+.walks { align-self: start; padding-top: .5rem; font-size: clamp(1.15rem, 1.7vw, 1.45rem) }
+.guide { display: flex; align-items: center; justify-content: space-between }
+.guide h2 { font: italic 1.4rem Georgia, serif; margin: 0 }
+.guide button { padding: .35em .7em; border-radius: 2em; background: transparent; border-color: currentColor; font-size: .91rem }
+.guide button:hover { background: var(--paper) }
+.guide svg { vertical-align: middle; margin-right: .25em }
+.walks ol { list-style: none; padding: 0; margin: .75rem 0 0 }
+.walks li { position: relative; padding: .45rem 0 .45rem 2rem; line-height: 1.2 }
+.walks li:nth-child(2) { margin-left: 10% }
+.walks li:last-child { margin-left: 20% }
+.walks li::before {
+  content: "✦"; position: absolute; color: var(--red); left: 0; top: 1rem;
+}
+.walks li:not(:last-child)::after {
+  content: ""; position: absolute; left: .42em; top: 2.65rem; bottom: -.9rem;
+  width: 9%; border: dashed var(--muted); border-width: 0 0 1px 1px; border-bottom-left-radius: 100%;
+}
+.walks a { color: inherit; font: inherit; display: block; margin: 0; text-wrap: balance }
+.walks a:hover { color: var(--red) }
+.walks small { font: .73rem var(--sans); text-transform: uppercase; letter-spacing: .13em; color: inherit; margin-bottom: .22em }
+@media (prefers-color-scheme: dark) {
+  body:has(.intro)::before { opacity: .17 }
+  body:has(.intro)::after { opacity: .5 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.intro)::before { transition: filter 1s }
+}
+@media (max-width: 760px) {
+  .walks { margin-top: 2rem }
+  body:has(.intro)::before { height: 65rem }
 }

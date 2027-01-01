@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { entry, weave } from "./garden.js";
+import { entry, weave, trails } from "./garden.js";
 
 function note(slug, data = {}) {
   return entry({ url: "/" + slug + "/", page: { fileSlug: slug }, data: { kind: "posts", ...data } });
@@ -33,4 +33,17 @@ test("specific terms outrank broad genres", () => {
     note("c", { tags: "fiction" }), note("d", { tags: "comedy" }),
   ]);
   assert.equal(result.related[0].url, "/d/");
+});
+
+test("a homepage thread can follow a backlink, then cross into a third folder", () => {
+  const book = note("book", { kind: "books" });
+  const post = note("post");
+  const project = note("project", { kind: "projects" });
+  post.links.add(book.url).add(project.url);
+  const paths = trails(weave([post, book, project]));
+  assert.deepEqual(paths[0].map(n => n.url), [book.url, post.url, project.url]);
+  for (const path of paths) {
+    assert.equal(new Set(path.map(n => n.kind)).size, 3);
+  }
+  assert.deepEqual(trails(weave([book, post])), []);
 });

@@ -13,7 +13,7 @@ I mostly write my posts in [Obsidian](https://obsidian.md). I respect what they'
 
 ## Design
 
-The Brooklyn Bridge on the front page is drawn in SVG. The text is set in Georgia and the labels in Overpass by Delve Withrington via [Nerd Fonts](https://www.programmingfonts.org/#overpass).
+On the front page, the light moves across the paper with the hour in Brooklyn. Shuffle a thread to change the colors. The grain comes from an SVG noise filter. The text is set in Georgia and the labels in Overpass by Delve Withrington via [Nerd Fonts](https://www.programmingfonts.org/#overpass).
 
 ## Tech
 

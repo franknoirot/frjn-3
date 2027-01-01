@@ -3,12 +3,12 @@
 const split = value => [value].flat().filter(Boolean).flatMap(text => text.split(/,\s*/));
 
 export const schemas = {
-  posts: { label: "Posts", terms: d => [d.category] },
-  books: { label: "Books", terms: d => [d.author, d.editor, d.category] },
-  projects: { label: "Projects", terms: d => [d.organization, ...split(d.tools)] },
-  letters: { label: "Letters", terms: d => [d.to] },
+  posts: { label: "Posts", singular: "Post", terms: d => [d.category] },
+  books: { label: "Books", singular: "Book", terms: d => [d.author, d.editor, d.category] },
+  projects: { label: "Projects", singular: "Project", terms: d => [d.organization, ...split(d.tools)] },
+  letters: { label: "Letters", singular: "Letter", terms: d => [d.to] },
   now: { label: "Now" },
-  pages: { label: "Pages", standalone: true },
+  pages: { label: "Pages", singular: "Page", standalone: true },
 };
 
 export function entry({ data, url, page }) {
@@ -17,7 +17,8 @@ export function entry({ data, url, page }) {
   const terms = [...fields, ...split(tags)].flat().filter(Boolean)
     .map(s => s.trim().toLowerCase()).filter(t => t && !["book", "post"].includes(t));
   return {
-    kind, url, slug: page.fileSlug, title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
+    kind, url, slug: page.fileSlug, label: schemas[kind].singular || schemas[kind].label,
+    title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
     date: updated || created || (kind === "now" ? page.fileSlug : date),
     terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
     cover: data.coverImg, author: data.author || data.editor, image: data.image,
@@ -48,7 +49,9 @@ export function weave(notes) {
       return { title: n.title, kind: n.kind, url: n.url, score,
         reason: via ? "via " + via.title : shared.join(", ") };
     }).filter(n => n.score).sort((a, b) => b.score - a.score).slice(0, 3);
-    return { ...note, outgoing, incoming, related, topics: note.terms.filter(t => topics.get(t).length > 1) };
+    const across = [...new Set([...outgoing, ...incoming])].filter(n =>
+      n.kind !== note.kind && !schemas[n.kind].standalone);
+    return { ...note, outgoing, incoming, related, across, topics: note.terms.filter(t => topics.get(t).length > 1) };
   });
 }
 
@@ -101,4 +104,19 @@ export function obsidian(md, notes) {
       }
     }
   });
+}
+
+// Start at a book on the shelf, then offer a different path from each
+// connected note. A backlink is just as walkable as a forward link.
+export function trails(notes) {
+  const paths = new Map();
+  for (const middle of notes) {
+    if (schemas[middle.kind].standalone) continue;
+    for (const start of middle.across) {
+      const end = middle.across.find(n => n.kind !== start.kind) || middle.across.find(n => n !== start);
+      if (end && !paths.has(start.url)) paths.set(start.url, [start, middle, end]);
+    }
+  }
+  return notes.map(n => paths.get(n.url)).filter(Boolean).sort(([a], [b]) =>
+    Number(b.kind === "books") - Number(a.kind === "books"));
 }
