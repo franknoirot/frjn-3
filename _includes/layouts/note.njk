@@ -1,6 +1,7 @@
 ---
 layout: layouts/base.njk
 ---
+{% from "components/list.njk" import card %}
 {% set note = collections.garden | lookup(page.url) %}
 <article class="h-entry" data-kind="{{ kind }}">
 {% if kind != 'pages' %}
@@ -46,9 +47,14 @@ layout: layouts/base.njk
 {% if group.length %}
 <section class="connections">
   <h2>{{ label }}</h2>
-  {% for n in group %}
-    <div><a href="{{ n.url }}">{{ n.title }} <small>{{ schemas[n.kind].label }}{% if n.reason or n.date %} · {{ n.reason or (n.date | stamp) }}{% endif %}</small></a></div>
-  {% endfor %}
+  <div class="grid">
+    {% for n in group %}
+    <article class="{{ n.kind }}" data-kind="{{ n.kind }}">
+      {{ card(n) }}
+      {% if n.reason %}<small class="reason">{{ n.reason }}</small>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 {% endfor %}

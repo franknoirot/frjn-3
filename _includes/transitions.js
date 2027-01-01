@@ -1,19 +1,41 @@
+// Remember the exact summary on its history entry. A note can appear in
+// both directions, and an inline link to it should still use the page fade.
+addEventListener("click", event => {
+  if (!window.navigation?.currentEntry || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const link = event.target.closest("a")
+  if (!link) return
+  const state = navigation.currentEntry.getState() || {}
+  if (link.closest(".connections")) {
+    state.connection = { path: link.pathname, index: [...document.querySelectorAll(".connections a")].indexOf(link) }
+  } else if (state.connection) delete state.connection
+  else return
+  navigation.updateCurrentEntry({ state })
+})
+
 // Pair the same entry across two views. Keep unrelated pages and distant
 // cards in the page fade rather than moving them across the viewport.
-function pair(transition, url, restoring = false) {
+function pair(transition, activation, leaving) {
   if (!transition) return
-  if (!url || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const other = leaving ? activation?.entry : activation?.from
+  const url = other?.url
+  const restoring = !leaving && activation?.navigationType === "traverse"
+  if (!url || !window.navigation?.currentEntry || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     transition.ready.catch(() => {})
     return transition.skipTransition()
   }
   const path = new URL(url).pathname
   const href = `[href="${CSS.escape(path)}"]`
-  const grid = document.querySelector(".grid")
-  const note = document.querySelector(".h-entry")
-  const item = grid?.querySelector(href)?.closest("article")
-  const kind = (note || item)?.dataset.kind
+  const grid = document.querySelector("main > .grid")
+  const back = activation.navigationType === "traverse" && activation.entry.index < activation.from.index
+  const cardSide = leaving !== back
+  const selected = (cardSide ? navigation.currentEntry : other).getState()?.connection
+  const linked = cardSide && selected?.path === path && document.querySelectorAll(".connections a")[selected.index]
+  const item = (linked || grid?.querySelector(href))?.closest("article")
+  const note = !item && document.querySelector(".h-entry")
+  const kind = (item || note)?.dataset.kind
   const section = path === "/" || path.startsWith("/topics/") || document.querySelector("header [data-category]" + href)
-  const parent = note && (path === "/" || path === "/" + kind + "/" || document.querySelector(".reading > .meta a" + href))
+  const parent = note && ((!cardSide && selected?.path === location.pathname) ||
+    path === "/" || path === "/" + kind + "/" || document.querySelector(".reading > .meta a" + href))
   const named = []
   function name(element, id) {
     if (!element) return
@@ -36,7 +58,7 @@ function pair(transition, url, restoring = false) {
     root.dataset.motion = "grid"
   } else if (sharedCard || sharedLead) {
     const page = note || item
-    root.dataset.motion = "entry"
+    root.dataset.motion = item ? "card" : "entry"
     if (kind === "books" && page.querySelector("img")) {
       name(page.querySelector(note ? ".cover" : "img"), "binding")
       if (note) name(note.querySelector(".title-page"), "inside")
@@ -60,8 +82,5 @@ function pair(transition, url, restoring = false) {
     for (const element of named) element.style.removeProperty("view-transition-name")
   })
 }
-addEventListener("pageswap", event => pair(event.viewTransition, event.activation?.entry?.url))
-addEventListener("pagereveal", event => {
-  const activation = window.navigation?.activation
-  pair(event.viewTransition, activation?.from?.url, activation?.navigationType === "traverse")
-})
+addEventListener("pageswap", event => pair(event.viewTransition, event.activation, true))
+addEventListener("pagereveal", event => pair(event.viewTransition, window.navigation?.activation, false))

@@ -53,7 +53,7 @@ export function weave(notes) {
       const via = direct.find(other => neighbors.get(n).has(other));
       const shared = note.terms.filter(t => n.terms.includes(t));
       const score = shared.reduce((sum, t) => sum + 1 / topics.get(t).length, via ? 1 : 0);
-      return { title: n.title, kind: n.kind, url: n.url, score,
+      return { ...n, score,
         reason: via ? "via " + via.title : shared.join(", ") };
     }).filter(n => n.score).sort((a, b) => b.score - a.score).slice(0, 3);
     const connections = direct.map(n => n.url);

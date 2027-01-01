@@ -9,10 +9,11 @@ function note(slug, data = {}) {
 test("Obsidian tags and project tools split on commas, people's names stay intact", () => {
   const book = note("habits", { kind: "books", author: "Clear, James", tags: ["Book", "Design, history"] });
   const project = note("map", { kind: "projects", tools: "Design, QGIS" });
-  const [result] = weave([book, project]);
+  const [result, other] = weave([book, project]);
   assert.deepEqual(book.terms, ["clear, james", "design", "history"]);
   assert.deepEqual(result.topics, ["design"]);
   assert.equal(result.related[0].reason, "design");
+  assert.equal(other.related[0].author, "Clear, James");
 });
 
 test("a link contributes a backlink and a path to another note without recommending itself", () => {
