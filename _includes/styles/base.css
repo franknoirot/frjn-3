@@ -133,11 +133,11 @@ footer nav { gap: 1.1rem }
 }
 #search:hover, #index button:hover { background: var(--hover) }
 #search kbd { color: var(--muted); margin-left: var(--inset) }
-@media (max-width: 54rem) {
+@media (max-width: 61rem) {
   body > header nav { order: 1; width: 100%; justify-content: flex-end }
   #search { margin-left: auto }
 }
-@media (max-width: 32rem), (54rem < width <= 62rem) {
+@media (max-width: 32rem), (61rem < width <= 69rem) {
   .trail:has(a[href="/topics/"]) { flex-wrap: wrap }
   .trail:has(a[href="/topics/"]) h1 { width: 100% }
   .trail:has(a[href="/topics/"]) h1::before { display: none }
@@ -515,6 +515,33 @@ body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
 .reading aside[role="note"] { margin-block: 1.5em; padding: var(--gutter); background: var(--surface); font: 1rem/1.5 var(--ui) }
 .reading aside[role="note"] > p:first-child { margin-top: 0; font-weight: 600 }
 .reading aside[role="note"] > p:last-child { margin-bottom: 0 }
+/* A short message, with room for its photographs when opened. */
+.bubble {
+  --message: color-mix(in srgb, var(--surface), var(--accent) 4%);
+  background: var(--message);
+  border-radius: 1em 1em 1em .22em;
+  padding: .7em .85em;
+}
+.bluesky .summary a { display: block; font-size: .9rem; font-weight: 440; line-height: 1.4 }
+.bluesky a:is(:hover, :focus-visible) .bubble { --message: var(--hover) }
+.bluesky .summary small { margin-left: .4rem; font-weight: 400 }
+.bluesky .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden }
+.bluesky .summary img { width: 100%; height: 30cqi; object-fit: cover; border-radius: var(--radius) }
+@container note (min-width: 13rem) {
+  .bluesky .summary a { font-size: 1rem }
+  .bluesky .title { -webkit-line-clamp: 5 }
+}
+[data-kind="bluesky"] .lead { max-width: 33rem; margin: auto }
+[data-kind="bluesky"] .lead h1 { font: 500 1rem var(--ui); margin-bottom: .8em }
+[data-kind="bluesky"] .bubble.e-content { font: 1.15rem/1.5 Inter, var(--ui); padding: 1.1em }
+.sky-text { white-space: pre-wrap }
+.sky-images { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)) }
+.sky-images img, .sky-video img { display: block; width: 100%; border-radius: var(--radius) }
+.bubble > * + *, .sky-attachment { margin-top: .85em }
+.sky-video, .sky-attachment { display: block; font-size: .9rem }
+.sky-attachment { padding: .8em; background: var(--canvas); color: var(--ink); text-decoration: none; border-radius: var(--radius) }
+.sky-attachment:is(:hover, :focus-visible) { text-decoration: underline }
+
 .sky-post {
   display: block;
   margin: 1.6em auto;

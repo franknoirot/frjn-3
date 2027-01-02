@@ -2,6 +2,10 @@
 const permalink = /^https:\/\/bsky\.app\/profile\/([\w.-]+|did:plc:[a-z2-7]{24})\/post\/([a-zA-Z0-9_-]+)\/?(?:[?#].*)?$/;
 const api = "https://public.api.bsky.app/xrpc/";
 
+export function visible(post) {
+  return ![...post.labels ?? [], ...post.author.labels ?? []].some(l => !l.neg);
+}
+
 export async function blueskyPost(url, request = fetch, cancellation = undefined) {
   const [, actor, key] = permalink.exec(url);
   const timeout = AbortSignal.timeout(6000);
@@ -16,7 +20,7 @@ export async function blueskyPost(url, request = fetch, cancellation = undefined
   const uri = "at://" + did + "/app.bsky.feed.post/" + key;
   const { posts } = await get("app.bsky.feed.getPosts?uris=" + encodeURIComponent(uri));
   const post = posts.find(p => p.uri === uri);
-  if (!post || [...post.labels ?? [], ...post.author.labels ?? []].some(l => !l.neg)) return;
+  if (!post || !visible(post)) return;
   return post;
 }
 

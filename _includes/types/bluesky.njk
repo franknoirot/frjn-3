@@ -1,0 +1,25 @@
+{% macro card(n) %}
+<a href="{{ n.url }}">
+  <div class="bubble" data-part="entry">
+    {% if n.thumbnail %}<img loading="lazy" src="{{ n.thumbnail }}" alt="">{% endif %}
+    <span class="title">{{ n.title }}</span>
+  </div>
+  <small><time datetime="{{ n.created }}">{{ n.created | stamp }}</time></small>
+</a>
+{% endmacro %}
+
+{% macro article() %}
+<div class="lead">
+  <h1 class="p-name"><time datetime="{{ created }}">{{ created | stamp }}</time></h1>
+  <div class="bubble e-content" data-part="entry">
+    {% if content %}<div class="sky-text">{{ content | safe }}</div>{% endif %}
+    {% if images.length %}<div class="sky-images">
+      {% for image in images %}<a href="{{ image.fullsize }}"><img src="{{ image.fullsize }}" alt="{{ image.alt }}"></a>{% endfor %}
+    </div>{% endif %}
+    {% if video %}<a class="sky-video" href="{{ original }}"><img src="{{ video }}" alt="{{ alt }}">Watch on Bluesky ↗</a>{% endif %}
+    {% if external and external.path not in note.connections %}<a class="sky-attachment" href="{{ external.uri }}">{{ external.title or external.uri }} ↗</a>{% endif %}
+    {% if quote %}<a class="sky-attachment" href="{{ quote.url }}"><strong>@{{ quote.handle }}</strong> {{ quote.text }}</a>{% endif %}
+  </div>
+  <p class="meta"><a class="u-syndication" href="{{ original }}">View conversation on Bluesky ↗</a></p>
+</div>
+{% endmacro %}

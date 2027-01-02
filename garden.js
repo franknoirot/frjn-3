@@ -13,7 +13,7 @@ export function entry(type, { slug, data, aliases = [], links = [] }) {
     .map(s => s.trim().toLowerCase()).filter(t => t && !["book", "post"].includes(t));
   const created = fields?.created || data.created;
   return {
-    ...fields, kind, slug, aliases, url: "/" + (type.standalone ? "" : kind + "/") + slug + "/",
+    ...fields, kind, slug, aliases: [...aliases], url: "/" + (type.standalone ? "" : kind + "/") + slug + "/",
     label: type.singular || type.label, standard: type.standard,
     title: data.title || fields?.title || slug, created, date: data.updated || created || data.date,
     terms: [...new Set(terms)], stage: data.growthStage, description: data.description,
@@ -36,7 +36,7 @@ export function weave(notes, origin = "") {
       const path = link.slice(origin.length).split(/[?#]/)[0];
       return paths.get(path.replace(/\/?$/, "/"));
     }
-    return paths.get(link);
+    return paths.get(link) ?? paths.get(link.split(/[?#]/)[0].replace(/\/$/, ""));
   }
   const targets = new Map(notes.map(n => [n, new Set([...n.links].map(target))]));
   const pointsTo = (from, to) => targets.get(from).has(to.url);

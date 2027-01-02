@@ -3,10 +3,11 @@ import { garden } from "./contract.ts";
 import kinds, { read } from "./kinds.ts";
 import { markdown, embeds, executor } from "./executors.ts";
 import { entry, weave } from "./garden.js";
-import { publication } from "./standard.js";
+import feed from "./feed.js";
+import { documentRecord, publication } from "./standard.js";
 import { render } from "./render.js";
 
-export const extensions = [kinds, markdown, embeds];
+export const extensions = [kinds, markdown, embeds, feed];
 
 // Keep extension resources alive until sibling tasks have finished on failure.
 async function together<T>(jobs: Promise<T>[]) {
@@ -33,6 +34,10 @@ export async function collect(items: readonly Extension[], options: {
       (await type.load(signal)).map(source => ({ source, note: entry(type, source) }))
     ))).flat();
     const notes = sources.map(item => item.note);
+    for (const note of notes) {
+      const document = documentRecord(note);
+      if (document) note.aliases.push(document.uri);
+    }
     const execute = executor(registry.get(garden.capabilities), notes, signal);
     const articles = new Map(await together(sources.map(async ({ source, note }) =>
       [note.url, { ...source.data, content: await execute(source, note) }] as const

@@ -46,13 +46,32 @@ A different source can contribute an async `load(signal)` and a renderer for
 its own suffix. Supply external permalinks or AT URIs in `aliases` and outbound
 addresses in `links`. The graph resolves aliases and absolute site links while
 the article keeps its original URLs. [build.test.js](build.test.js) exercises
-a simulated feed without polling or republishing it. Treat external text as
+the feed with offline fixtures. Treat external text as
 untrusted and escape it in its renderer. Only authored Markdown allows raw HTML.
 
 Markdown links and Obsidian links such as `[[analogia|Analogia]]` share a resolver.
 Use a folder path when two notes have the same filename. Unresolved wiki links
 render as text. The build uses the same Markdown tokens for backlinks and skips
 code samples. Common ground favors shared neighbors and specific terms.
+
+## Bluesky archive
+
+[The Bluesky extension](feed.js) follows the public author feed by DID on
+each production build. It includes original top-level posts and quote posts,
+skipping replies, reposts and labelled posts. The grid lives at `/bluesky/`
+and each post at `/bluesky/<record-key>/`. No account credentials are needed.
+Bluesky activity alone does not trigger a deploy. New posts, edits and
+deletions appear on the next successful rebuild.
+
+Cards use an excerpt or the photo description. Individual pages render
+rich-text facets, linked images, quotes and video posters. Images are served
+by Bluesky. The conversation link opens the original. Website URLs,
+Standard.site document references, Bluesky permalinks and AT URIs all
+participate in threads. Bluesky entries stay out of `standard.json`.
+
+Local builds reuse `.bluesky-cache.json` for five minutes and fall back to it
+when offline. Delete it to force a refresh. CI and Netlify fetch every page
+and fail on a feed request error to keep the last successful site intact.
 
 ## Bluesky in Obsidian
 

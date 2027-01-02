@@ -4,7 +4,8 @@ import { contribute, factory } from "@kittycad/plankton";
 import { garden } from "./contract.ts";
 import { collect } from "./build.ts";
 import { markdown, embeds } from "./executors.ts";
-import { records } from "./standard.js";
+import feed, { archive } from "./feed.js";
+import { did, records } from "./standard.js";
 
 const url = "https://bsky.app/profile/test.example/post/abc";
 const notes = contribute(garden.kinds, () => ({
@@ -15,26 +16,55 @@ const notes = contribute(garden.kinds, () => ({
   })),
 }));
 
-test("a second source and renderer join the graph without syndicating remote posts", async () => {
-  const feed = contribute(garden.kinds, () => ({
-    id: "sky", label: "Bluesky",
-    load: async () => [{
-      slug: "abc", src: "abc.at", data: {}, contents: "In reply",
-      aliases: [url], links: ["https://franknoirot.co/posts/one?ref=sky#part"],
-    }],
-  }));
-  const renderer = contribute(garden.capabilities, () => ({
-    id: "sky.render", matches: ".at", phase: "render",
-    execute: async text => "<p>" + text + "</p>",
-  }));
-  const result = await collect([feed, renderer, notes, markdown]);
-  const sky = result.notes.find(n => n.kind === "sky");
-  assert.equal(result.articles.get(sky.url).content, "<p>In reply</p>");
+function skyPost(key, text, fields = {}) {
+  return {
+    uri: "at://" + did + "/app.bsky.feed.post/" + key, author: { did, handle: "test.example" },
+    record: { $type: "app.bsky.feed.post", createdAt: "2027-01-01T01:00:00Z", text, ...fields },
+  };
+}
+
+test("a paginated Bluesky feed joins both sides of a thread without syndicating it", async t => {
+  const previous = process.env.CI;
+  process.env.CI = "true";
+  t.after(() => { if (previous === undefined) delete process.env.CI; else process.env.CI = previous; });
+  const document = records((await collect([notes, markdown])).notes)[1];
+  const text = "🌱 <here> more";
+  const post = skyPost("abc", text, {
+    facets: [{ index: { byteStart: Buffer.byteLength("🌱 <here> "), byteEnd: Buffer.byteLength(text) },
+      features: [{ uri: "https://franknoirot.co/posts/one?ref=sky#part" }] }],
+    embed: { external: { associatedRefs: [{ uri: document.uri }] } },
+  });
+  post.embed = { external: { uri: "https://franknoirot.co/posts/one/", title: "Already linked" } };
+  const quote = skyPost("reply", "A quote");
+  quote.embed = { record: { uri: post.uri, author: post.author, value: post.record } };
+  const skip = skyPost("skip", "Skip me");
+  const pages = [
+    { feed: [{ post }, { post: skip, reason: {} }, { post: { ...skip, labels: [{}] } },
+      { post: skyPost("response", "reply", { reply: {} }) }, { post: { ...skip, author: { did: "other" } } }],
+      cursor: "page 2" },
+    { feed: [{ post }, { post: quote }] },
+  ];
+  t.mock.method(globalThis, "fetch", async endpoint => {
+    assert.equal(endpoint.searchParams.get("cursor"), pages.length === 2 ? null : "page 2");
+    return Response.json(pages.shift());
+  });
+  const result = await collect([feed, notes, markdown]);
+  const sky = result.notes.find(n => n.slug === "abc");
+  assert.equal(result.notes.length, 4);
   assert.deepEqual(sky.outgoing.map(n => n.slug), ["one"]);
-  assert.deepEqual(sky.incoming.map(n => n.slug), ["one"]);
-  assert.deepEqual(sky.connections, ["/posts/one/"]);
-  assert.ok(result.articles.get("/posts/one/").content.includes(url));
+  assert.deepEqual(sky.incoming.map(n => n.slug).sort(), ["one", "reply"]);
+  assert.equal(sky.connections.length, 2);
   assert.equal(records(result.notes).length, 3);
+  const files = (await import("./render.js")).pages({ ...result, colophon: {} });
+  assert.ok(files.get("bluesky/index.html").includes('href="/bluesky/abc/"'));
+  const article = files.get("bluesky/abc/index.html");
+  assert.match(article, /🌱 &lt;here&gt; <a href="https:\/\/franknoirot.co[^"]+">more<\/a>/);
+  assert.doesNotMatch(article, /Already linked|rel="site.standard.document"/);
+});
+
+test("an incomplete feed cannot replace the archive", async t => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ feed: [], cursor: "same" }));
+  await assert.rejects(archive(new AbortController().signal), /Repeated/);
 });
 
 test("embeds run once per URL per build, after author text, with offline fallback", async t => {
