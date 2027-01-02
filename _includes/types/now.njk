@@ -1,6 +1,6 @@
-{% from "components/title.njk" import title %}
+{% from "components/title.njk" import title as cardTitle %}
 {% macro card(n) %}
-  {{ title(n, "date") }}
+  {{ cardTitle(n, "date") }}
 {% endmacro %}
 
 {% macro article() %}

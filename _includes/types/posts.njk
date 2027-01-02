@@ -1,8 +1,8 @@
-{% from "components/title.njk" import date %}
+{% from "components/title.njk" import date as cardDate %}
 {% macro card(n) %}
   <a href="{{ n.url }}">
     <span class="title" data-part="entry">{{ n.title }}</span>
-    <small>{{ date(n) }}
+    <small>{{ cardDate(n) }}
       {% if n.thumbnail %}<span class="thumbnail"><img src="{{ n.thumbnail }}" alt="" loading="lazy"></span>{% endif %}
     </small>
   </a>

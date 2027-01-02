@@ -24,16 +24,22 @@ export function entry(type, { slug, data, aliases = [], links = [] }) {
 
 // A shared neighbor is a two-link path through the garden. Among topic
 // matches, a specific tool or author carries more weight than a genre.
-export function weave(notes) {
+export function weave(notes, origin = "") {
   // A remote permalink can identify a local card without rewriting the article link.
   const paths = new Map();
   for (const note of notes) for (const key of [note.url, ...note.aliases]) {
     if (paths.has(key)) throw Error("Duplicate garden address: " + key);
     paths.set(key, note.url);
   }
-  for (const note of notes) for (const link of note.links) {
-    if (paths.has(link)) note.links.add(paths.get(link));
+  function target(link) {
+    if (origin && link.startsWith(origin + "/")) {
+      const path = link.slice(origin.length).split(/[?#]/)[0];
+      return paths.get(path.replace(/\/?$/, "/"));
+    }
+    return paths.get(link);
   }
+  const targets = new Map(notes.map(n => [n, new Set([...n.links].map(target))]));
+  const pointsTo = (from, to) => targets.get(from).has(to.url);
   const topics = new Map();
   const neighbors = new Map();
   for (const note of notes) {
@@ -41,12 +47,12 @@ export function weave(notes) {
       if (!topics.has(term)) topics.set(term, []);
       topics.get(term).push(note);
     }
-    neighbors.set(note, new Set(notes.filter(n => n !== note && (note.links.has(n.url) || n.links.has(note.url)))));
+    neighbors.set(note, new Set(notes.filter(n => n !== note && (pointsTo(note, n) || pointsTo(n, note)))));
   }
   return notes.map(note => {
     const direct = [...neighbors.get(note)];
-    const outgoing = direct.filter(n => note.links.has(n.url));
-    const incoming = direct.filter(n => n.links.has(note.url));
+    const outgoing = direct.filter(n => pointsTo(note, n));
+    const incoming = direct.filter(n => pointsTo(n, note));
     const related = notes.filter(n => n !== note && !neighbors.get(note).has(n)).map(n => {
       const via = direct.find(other => neighbors.get(n).has(other));
       const shared = note.terms.filter(t => n.terms.includes(t));

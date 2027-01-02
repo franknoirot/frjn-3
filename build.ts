@@ -3,29 +3,48 @@ import { garden } from "./contract.ts";
 import kinds, { read } from "./kinds.ts";
 import { markdown, embeds, executor } from "./executors.ts";
 import { entry, weave } from "./garden.js";
+import { publication } from "./standard.js";
 import { render } from "./render.js";
 
 export const extensions = [kinds, markdown, embeds];
 
+// Keep extension resources alive until sibling tasks have finished on failure.
+async function together<T>(jobs: Promise<T>[]) {
+  try {
+    return await Promise.all(jobs);
+  } catch (error) {
+    await Promise.allSettled(jobs);
+    throw error;
+  }
+}
+
 /** Discover addresses before parsing wiki links. Weave only after every source
  * has contributed its outbound links, regardless of completion order. */
-export async function collect(items: readonly Extension[], { signal = new AbortController().signal, prose }: { signal?: AbortSignal; prose?: ReturnType<typeof read> } = {}) {
+export async function collect(items: readonly Extension[], options: {
+  signal?: AbortSignal; prose?: ReturnType<typeof read>;
+} = {}) {
+  const { signal = new AbortController().signal, prose } = options;
+  signal.throwIfAborted();
   const registry = new Registry();
   try {
     await registry.configure(items);
     const types = registry.get(garden.kinds);
-    const sources = (await Promise.all(types.map(async type =>
-      (await type.load()).map(source => ({ source, note: entry(type, source) }))
+    const sources = (await together(types.map(async type =>
+      (await type.load(signal)).map(source => ({ source, note: entry(type, source) }))
     ))).flat();
     const notes = sources.map(item => item.note);
     const execute = executor(registry.get(garden.capabilities), notes, signal);
-    const articles = new Map(await Promise.all(sources.map(async ({ source, note }) =>
+    const articles = new Map(await together(sources.map(async ({ source, note }) =>
       [note.url, { ...source.data, content: await execute(source, note) }] as const
     )));
     const time = (date?: string) => date ? Date.parse(date) : 0;
-    notes.sort((a, b) => time(b.date) - time(a.date) || Number(b.created === b.slug) - Number(a.created === a.slug) || a.url.localeCompare(b.url));
+    // Dated filenames sort first on a shared day. No filesystem timestamps.
+    notes.sort((a, b) => time(b.date) - time(a.date)
+      || Number(b.created === b.slug) - Number(a.created === a.slug)
+      || a.url.localeCompare(b.url));
     const colophon = prose && { ...prose.data, content: await execute(prose) };
-    return { types, articles, notes: weave(notes), colophon };
+    signal.throwIfAborted();
+    return { types, articles, notes: weave(notes, publication.url), colophon };
   } finally {
     await registry.dispose();
   }

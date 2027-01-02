@@ -24,7 +24,7 @@ function templates() {
   return env;
 }
 
-export function render({ types, articles, notes: garden, colophon }) {
+export function pages({ types, articles, notes: garden, colophon }) {
   const env = templates();
   const schemas = Object.fromEntries(types.map(t => [t.id, t]));
   const archives = types.filter(t => !t.standalone).map(t => t.id);
@@ -51,6 +51,11 @@ export function render({ types, articles, notes: garden, colophon }) {
   files.set(".well-known/site.standard.publication", site);
   files.set("standard.json", JSON.stringify(records(garden)));
 
+  return files;
+}
+
+export function render(result) {
+  const files = pages(result);
   // Stage a complete tree so failed builds and removed notes leave no partial pages.
   const dir = mkdtempSync("_site-");
   try {
@@ -67,5 +72,5 @@ export function render({ types, articles, notes: garden, colophon }) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  console.log(`Built ${files.size - 2} pages from ${garden.length} notes.`);
+  console.log(`Built ${files.size - 2} pages from ${result.notes.length} notes.`);
 }

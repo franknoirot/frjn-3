@@ -1,7 +1,7 @@
-{% from "components/title.njk" import date %}
+{% from "components/title.njk" import date as cardDate %}
 {% macro card(n) %}
   <a data-part="envelope" href="{{ n.url }}" aria-label="{{ n.title }}, {{ n.date | stamp }}">
-    {{ date(n) }}
+    {{ cardDate(n) }}
     <span class="title">{{ n.to or n.title }}</span>
     {% if n.subject %}<small>{{ n.subject }}</small>{% endif %}
   </a>
