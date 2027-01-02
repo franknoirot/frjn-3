@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contribute, factory } from "@kittycad/plankton";
+import { contribute, factory, Registry } from "@kittycad/plankton";
 import { garden } from "./contract.ts";
 import { collect, extensions } from "./build.ts";
+import { styles } from "./render.js";
 import { markdown } from "./markdown.ts";
 import bluesky, { embeds } from "./extensions/bluesky/index.ts";
 import standard from "./extensions/standard/index.ts";
@@ -142,4 +143,23 @@ test("removing Standard.site leaves previews and ordinary links, without publish
   assert.doesNotMatch(files.get("index.html"), /site\.standard/);
   assert.ok(!files.has("standard.json"));
   assert.ok(!files.has(".well-known/site.standard.publication"));
+});
+
+test("schema styles follow the cascade contract independently of navigation order", async () => {
+  const registry = new Registry();
+  try {
+    await registry.configure([styles]);
+    const [sheet] = registry.get(garden.outputs);
+    const css = (...ids) => sheet.generate([], ids.map(id => ({ id }))).files["styles/base.css"];
+    const bundle = css("posts", "books");
+    assert.equal(bundle, css("books", "posts"));
+    assert.ok(bundle.startsWith("@layer reset, tokens, base, layout, components, schemas, interactions, transitions;"));
+    for (const id of ["posts", "books"]) {
+      assert.ok(bundle.includes(`@layer schemas.${id} {\n  @scope (article.${id}, [data-kind="${id}"])`));
+    }
+    assert.doesNotMatch(bundle, /@layer schemas\.letters/);
+    assert.throws(() => css("../books"), /Invalid schema ID/);
+  } finally {
+    await registry.dispose();
+  }
 });

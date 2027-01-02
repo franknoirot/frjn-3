@@ -56,6 +56,22 @@ Use a folder path when two notes have the same filename. Unresolved wiki links
 render as text. The build uses the same Markdown tokens for backlinks and skips
 code samples. Common ground favors shared neighbors and specific terms.
 
+## Styling a schema
+
+[The base stylesheet](_includes/styles/base.css) declares cascade order once.
+For normal declarations, interactions and transitions take priority over schema
+styles, which take priority over shared components. Keep framework rules in
+named layers. Unlayered rules would override them.
+
+[The build](render.js) wraps each registered type’s `style.css` in its own
+`schemas.<id>` layer and an `@scope` rooted at its cards, articles and embeds.
+Write `.summary` for card contents, `.lead` for the article header and `:scope`
+for the root itself. Use `@container note` to respond to the card width.
+A nested article or `.embed` ends the parent scope. Give an embed
+`data-kind="<id>"` to start its own. Rules targeting a parent grid or a
+document transition belong in the framework. Browsers without `@scope` keep
+the shared grid, reading and interaction styles.
+
 ## Bluesky archive
 
 [The Bluesky extension](extensions/bluesky/feed.js) follows the public author feed by DID on

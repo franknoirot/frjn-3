@@ -1,484 +1,515 @@
-@font-face {
-  font-family: Inter;
-  src: url("inter/text.woff2") format("woff2");
-  font-weight: 400 600;
-  font-display: swap;
+@layer reset, tokens, base, layout, components, schemas, interactions, transitions;
+
+@layer reset {
+  img { max-width: 100%; max-height: 90vh }
 }
 
-/* 1. Palette, faces, scale and timing. */
-:root {
-  --white: #fff;
-  --cream: #fffdf6;
-  --gray-50: #f3f4f7;
-  --gray-100: #e7e9ef;
-  --gray-600: #585c68;
-  --gray-900: #202334;
-  --blue: #0000ee;
-  --periwinkle: #a8bcff;
-  --midnight: #15171e;
-  --slate: #252934;
-  --steel: #363c4b;
-  --silver: #b9becd;
-  --ivory: #eeeae1;
-  --umber: #302d2b;
-  --serif: Georgia, serif;
-  --sans: sans-serif;
-  --space-1: .5rem;
-  --space-2: .75rem;
-  --space-3: 1rem;
-  --radius: .4rem;
-  --fast: 160ms;
-  --medium: 240ms;
-  --slow: 300ms;
-
-  /* 2. Roles shared across views. */
-  --canvas: var(--white);
-  --paper: var(--cream);
-  --ink: var(--gray-900);
-  --muted: var(--gray-600);
-  --accent: var(--blue);
-  --surface: var(--gray-50);
-  --hover: var(--gray-100);
-  --pencil: #674d3a;
-  --stationery-ink: #283f60;
-  --fold: #e8e1d2;
-  --highlight: #fff4b9;
-  --rule: #c9cbd4;
-  --prose: var(--serif);
-  --ui: var(--sans);
-  --inset: var(--space-1);
-  --control-gap: var(--space-2);
-  --gutter: var(--space-3);
-  --control-radius: var(--radius);
-  --tap-size: 44px;
-  --feedback: var(--fast);
-  --navigate: var(--medium);
-  --open: var(--slow);
-  --focus: 2px solid var(--accent);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer tokens {
+  /* 1. Palette, faces, scale and timing. */
   :root {
-    color-scheme: dark;
-    --canvas: var(--midnight);
-    --surface: var(--slate);
-    --hover: var(--steel);
-    --ink: var(--ivory);
-    --muted: var(--silver);
-    --accent: var(--periwinkle);
-    --paper: var(--umber);
-    --fold: #211e1d;
-    --pencil: #e8c59c;
-    --stationery-ink: #cfddf6;
-    --highlight: #493e24;
-    --rule: #545b6e;
-    --disabled: #888fa4;
-    --thread-rest: .11;
-    --thread-active: .72;
+    --white: #fff;
+    --cream: #fffdf6;
+    --gray-50: #f3f4f7;
+    --gray-100: #e7e9ef;
+    --gray-600: #585c68;
+    --gray-900: #202334;
+    --blue: #0000ee;
+    --periwinkle: #a8bcff;
+    --midnight: #15171e;
+    --slate: #252934;
+    --steel: #363c4b;
+    --silver: #b9becd;
+    --ivory: #eeeae1;
+    --umber: #302d2b;
+    --serif: Georgia, serif;
+    --sans: sans-serif;
+    --space-1: .5rem;
+    --space-2: .75rem;
+    --space-3: 1rem;
+    --radius: .4rem;
+    --fast: 160ms;
+    --medium: 240ms;
+    --slow: 300ms;
+
+    /* 2. Roles shared across views. */
+    --canvas: var(--white);
+    --paper: var(--cream);
+    --ink: var(--gray-900);
+    --muted: var(--gray-600);
+    --accent: var(--blue);
+    --surface: var(--gray-50);
+    --hover: var(--gray-100);
+    --pencil: #674d3a;
+    --stationery-ink: #283f60;
+    --fold: #e8e1d2;
+    --highlight: #fff4b9;
+    --rule: #c9cbd4;
+    --prose: var(--serif);
+    --ui: var(--sans);
+    --inset: var(--space-1);
+    --control-gap: var(--space-2);
+    --gutter: var(--space-3);
+    --control-radius: var(--radius);
+    --tap-size: 44px;
+    --feedback: var(--fast);
+    --navigate: var(--medium);
+    --open: var(--slow);
+    --focus: 2px solid var(--accent);
   }
-  :where(:any-link) { color: var(--accent) }
-  dialog, #index input { background: var(--surface) }
-  .walk { --canvas: var(--surface) }
-  #index input::placeholder { color: var(--muted) }
-  dialog[open]::backdrop { background: #05060999 }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --canvas: var(--midnight);
+      --surface: var(--slate);
+      --hover: var(--steel);
+      --ink: var(--ivory);
+      --muted: var(--silver);
+      --accent: var(--periwinkle);
+      --paper: var(--umber);
+      --fold: #211e1d;
+      --pencil: #e8c59c;
+      --stationery-ink: #cfddf6;
+      --highlight: #493e24;
+      --rule: #545b6e;
+      --disabled: #888fa4;
+      --thread-rest: .11;
+      --thread-active: .72;
+    }
+  }
 }
 
-/* 3. Component tokens live with the rules that use them. */
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: var(--ui);
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - 2 * var(--inset));
-  min-height: calc(100dvh - 2 * var(--inset));
-  margin: var(--inset);
-}
-body > header, footer, nav, #index header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--control-gap) }
-body > header { padding-block: .75rem 2.25rem }
-body > header > :first-child { margin-right: auto }
-.trail { --crumb-gap: var(--inset); display: flex; align-items: baseline; gap: var(--crumb-gap); min-width: 0; flex: 1 }
-.trail a, nav a { color: var(--ink); text-underline-offset: .2em }
-.trail a { white-space: nowrap }
-.trail > * + *::before { display: inline-block; content: "/" / ""; color: #92949e; margin-right: var(--crumb-gap); font: 1rem var(--ui) }
-.trail h1 { overflow-wrap: anywhere; text-wrap: balance }
-.trail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
-body > header :is(h1, .view-title) { margin-block: 0; font-size: clamp(1.5rem, 4vw, 2rem) }
-body > header sup, .topics sup, #index sup { font-size: .65em; color: var(--muted) }
-nav a { z-index: 1; background: var(--canvas) }
-nav a[aria-current] { text-shadow: .025em 0, -.025em 0; text-decoration: none }
-.trail a:hover, nav a.linked, nav a.linked sup, nav a:hover { color: var(--accent) }
-nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant-numeric: tabular-nums }
-footer {
-  margin-top: auto;
-  padding-block: 3rem .75rem;
-  justify-content: space-between;
-  gap: .25rem var(--gutter);
-  font-size: .875rem;
-}
-footer > a { font: italic 1rem var(--prose); text-decoration: none }
-footer a { color: var(--muted); padding-block: .4rem; text-decoration-color: #b5b8c4; text-underline-offset: .2em }
-footer a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline }
-footer nav { gap: 1.1rem }
+@layer base {
+  @font-face {
+    font-family: Inter;
+    src: url("inter/text.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: swap;
+  }
 
-#search { margin-left: var(--gutter); text-decoration: none }
-#search, #index button {
-  padding: .35rem .65rem;
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 0;
-  border-radius: var(--control-radius);
-  cursor: pointer;
-}
-#search:hover, #index button:hover { background: var(--hover) }
-#search kbd { color: var(--muted); margin-left: var(--inset) }
-@media (max-width: 61rem) {
-  body > header nav { order: 1; width: 100%; justify-content: flex-end }
-  #search { margin-left: auto }
-}
-@media (max-width: 32rem), (61rem < width <= 69rem) {
-  .trail:has(a[href="/topics/"]) { flex-wrap: wrap }
-  .trail:has(a[href="/topics/"]) h1 { width: 100% }
-  .trail:has(a[href="/topics/"]) h1::before { display: none }
-}
-@media (max-width: 32rem) {
-  .trail span, #search kbd { display: none }
-  body > header .trail .view-title { font-size: 1.2rem }
+  /* 3. Component tokens live with the rules that use them. */
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--ui);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 2 * var(--inset));
+    min-height: calc(100dvh - 2 * var(--inset));
+    margin: var(--inset);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:any-link) { color: var(--accent) }
+  }
+
+  /* One reading column for the public notes and colophon. */
+  .reading {
+    width: min(44rem, 94%);
+    margin: clamp(0rem, 3vw, 2rem) auto;
+    font: 1.1rem/1.58 var(--prose);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .reading :is(h1, h2, h3) { line-height: 1.15; text-wrap: balance }
+  .reading h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: .25em 0 }
+  .reading h2 { margin: 1.6em 0 .5em; font-size: 1.45em }
+  .reading a { text-underline-offset: .15em; text-decoration-thickness: 1px }
+  .reading :is(video, iframe) { max-width: 100% }
+  .reading :is(p > img:only-child, video) { display: block; margin: 1.6em auto; max-height: 70vh }
+  .reading :is(ol, ul) { padding-left: 1.4em }
+  .reading blockquote { margin: 1.5em 6%; color: var(--muted) }
+  .reading aside[role="note"] { margin-block: 1.5em; padding: var(--gutter); background: var(--surface); font: 1rem/1.5 var(--ui) }
+  .reading aside[role="note"] > p:first-child { margin-top: 0; font-weight: 600 }
+  .reading aside[role="note"] > p:last-child { margin-bottom: 0 }
+  .reading pre { overflow: auto; padding: 1em; background: var(--surface); font-size: .85em }
+  .reading :is(.meta, .footnotes) { font: .875rem/1.55 var(--ui); color: var(--muted) }
+  .reading > .meta { margin-top: 2.5rem }
 }
 
-/* The command dialog and the standalone index share one list. */
-dialog, main #index { --search-width: 38rem }
-dialog:has(#index) {
-  width: min(var(--search-width), 94vw);
-  max-width: none;
-  margin: 8vh auto auto;
-  padding: 0;
-  border: 0;
-  border-radius: calc(2 * var(--control-radius));
-  box-shadow: 0 12px 60px #20233433;
-}
-dialog::backdrop { background: #20233440; backdrop-filter: blur(3px) }
-body:has(dialog:modal) { overflow: hidden }
-#index { color: var(--ink); max-width: var(--search-width); margin: auto }
-dialog #index { display: flex; flex-direction: column; max-height: 82dvh }
-#index header {
-  padding: 1.1rem 1.25rem .65rem;
-  background: var(--canvas);
-}
-#index h1 { font-size: 1.45rem; margin: 0 auto 0 0 }
-#index button { font-size: .875rem }
-main #index form { display: none }
-main #index header { position: sticky; top: 0 }
-main #index .results a { scroll-margin-top: 7rem }
-#index input {
-  width: 100%;
-  padding: .65rem var(--control-gap);
-  border: 1px solid var(--rule);
-  border-radius: var(--control-radius);
-  font: 1rem var(--ui);
-  color: inherit;
-}
-#index input:focus-visible { outline: var(--focus); outline-offset: 1px }
-dialog .results { overflow-y: auto; overscroll-behavior: contain }
-.results { padding: 0 .55rem .6rem }
-.results a:not([hidden]) {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--gutter);
-  padding: .65rem .7rem;
-  border-radius: var(--control-radius);
-  font: bold 1.05rem/1.25 var(--prose);
-  color: inherit;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.results small { display: block; font: .8rem/1.4 var(--ui); color: var(--muted) }
-.results span small { margin-top: .18rem }
-.results a > small { flex: none }
-.results a:is(:hover, :focus-visible) { background: var(--surface); color: var(--accent) }
-.results a:focus-visible { outline: var(--focus); outline-offset: -2px }
-.results p { padding: 0 .7rem; color: var(--muted) }
+@layer layout {
+  body > header, footer, nav, #index header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--control-gap) }
+  body > header { padding-block: .75rem 2.25rem }
+  body > header > :first-child { margin-right: auto }
+  .trail { --crumb-gap: var(--inset); display: flex; align-items: baseline; gap: var(--crumb-gap); min-width: 0; flex: 1 }
+  .trail a, nav a { color: var(--ink); text-underline-offset: .2em }
+  .trail a { white-space: nowrap }
+  .trail > * + *::before { display: inline-block; content: "/" / ""; color: #92949e; margin-right: var(--crumb-gap); font: 1rem var(--ui) }
+  .trail h1 { overflow-wrap: anywhere; text-wrap: balance }
+  .trail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
+  body > header :is(h1, .view-title) { margin-block: 0; font-size: clamp(1.5rem, 4vw, 2rem) }
+  body > header sup, .topics sup, #index sup { font-size: .65em; color: var(--muted) }
+  nav a { z-index: 1; background: var(--canvas) }
+  nav a[aria-current] { text-shadow: .025em 0, -.025em 0; text-decoration: none }
+  .trail a:hover, nav a.linked, nav a.linked sup, nav a:hover { color: var(--accent) }
+  nav sup { display: inline-block; min-width: 2ch; margin-left: .2em; font-variant-numeric: tabular-nums }
+  footer {
+    margin-top: auto;
+    padding-block: 3rem .75rem;
+    justify-content: space-between;
+    gap: .25rem var(--gutter);
+    font-size: .875rem;
+  }
+  footer > a { font: italic 1rem var(--prose); text-decoration: none }
+  footer a { color: var(--muted); padding-block: .4rem; text-decoration-color: #b5b8c4; text-underline-offset: .2em }
+  footer a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline }
+  footer nav { gap: 1.1rem }
 
-.topics { columns: 13rem; list-style: none; padding: 0; line-height: 1.8 }
-.topics li { break-inside: avoid }
+  #search { margin-left: var(--gutter); text-decoration: none }
+  #search, #index button {
+    padding: .35rem .65rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 0;
+    border-radius: var(--control-radius);
+    cursor: pointer;
+  }
+  #search:hover, #index button:hover { background: var(--hover) }
+  #search kbd { color: var(--muted); margin-left: var(--inset) }
+  @media (max-width: 61rem) {
+    body > header nav { order: 1; width: 100%; justify-content: flex-end }
+    #search { margin-left: auto }
+  }
+  @media (max-width: 32rem), (61rem < width <= 69rem) {
+    .trail:has(a[href="/topics/"]) { flex-wrap: wrap }
+    .trail:has(a[href="/topics/"]) h1 { width: 100% }
+    .trail:has(a[href="/topics/"]) h1::before { display: none }
+  }
+  @media (max-width: 32rem) {
+    .trail span, #search kbd { display: none }
+    body > header .trail .view-title { font-size: 1.2rem }
+  }
 
-img { max-width: 100%; max-height: 90vh }
+  .topics { columns: 13rem; list-style: none; padding: 0; line-height: 1.8 }
+  .topics li { break-inside: avoid }
 
-.grid {
-  display: grid;
-  position: relative;
-  isolation: isolate;
-  align-items: start;
-  --card-width: 10rem;
-  --thread-color: var(--accent);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr));
-  gap: var(--gutter);
-}
+  .grid {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    align-items: start;
+    --card-width: 10rem;
+    --thread-color: var(--accent);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr));
+    gap: var(--gutter);
+  }
 
-/* Each note sizes its contents against its own column. */
-.grid article { container: note / inline-size }
-.summary {
-  display: flow-root;
-  overflow-wrap: anywhere;
-  font: 1rem/1.32 Inter, var(--ui);
-}
-.summary a { color: var(--ink); text-decoration: none; font-weight: 540 }
-.grid:not(.following) .summary a:focus-visible { outline: var(--focus); outline-offset: 2px }
-.summary small { display: block; color: var(--muted); font-size: .76rem; margin-block: .3rem }
-.summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
+  /* Each note sizes its contents against its own column. */
+  .grid article { container: note / inline-size }
 
-.threads {
-  overflow: visible;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: -1;
-  fill: none;
-  stroke: var(--thread-color);
-  stroke-opacity: var(--thread-rest, .065);
-}
-.threads ~ article { outline: 1px solid transparent; outline-offset: 4px }
-.following article:not(.origin, .linked) { opacity: .52 }
-.following.isolated article:not(.origin) { opacity: .8 }
-.following article:is(.origin, .linked) { outline-color: color-mix(in srgb, var(--thread-color) 50%, transparent); background-color: var(--canvas) }
-.following article.origin { outline-color: var(--thread-color); outline-width: 2px }
-.following .origin .summary a:focus { outline: none }
-.following path:not(.linked) { stroke-opacity: .025 }
-.following path.linked { stroke-opacity: var(--thread-active, .45); stroke-width: 1.5 }
-
-.thread-hint {
-  position: fixed;
-  z-index: 2;
-  pointer-events: none;
-  inset-inline: var(--inset);
-  margin: auto;
-  width: fit-content;
-  max-width: min(38rem, 90vw);
-  white-space: pre-line;
-  background: var(--surface);
-  color: var(--ink);
-  padding: var(--inset) var(--control-gap);
-  line-height: 1.5;
-  box-shadow: 0 2px 12px #0002;
-  border-radius: var(--control-radius);
-}
-.threads.raised { z-index: 2 }
-.threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .threads ~ article { transition: opacity 180ms ease-out, outline-color var(--feedback), background-color var(--feedback) }
-  .threads path { transition: stroke-opacity var(--feedback), stroke-width var(--feedback) }
+  .connections { container-type: inline-size }
+  .connections h2 { font: bold 1rem var(--ui); margin-top: 2rem }
+  .connections .grid { font: 1rem var(--ui); margin-top: 1rem }
+  .connections .grid:not(:has(article:nth-child(4))) {
+    --card-width: 12rem;
+  }
+  @container (21rem <= width < 43rem) {
+    .connections .grid:has(article:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+  }
 }
 
-/* On touch screens the margin carries the thread between rows. */
-.grid.margins {
-  padding-left: 2rem;
-  --card-width: 8.75rem;
-  row-gap: var(--inset);
-  align-items: stretch;
-}
-.margins article { position: relative; padding-bottom: var(--tap-size); background: transparent }
-.margins.following article { outline: none; background: transparent }
-.margins.following article:not(.origin, .linked) { opacity: 1 }
-.margins.following article:not(.origin, .linked) .summary { opacity: .42 }
-.margins.following article:not(.origin, .linked) .knot { color: var(--disabled, #a4a5b4) }
-.margins.following .threads path { stroke-opacity: .68; stroke-width: 1.5 }
-.knot, .walk button, .walk a {
-  border: none;
-  background: var(--canvas);
-  color: var(--muted);
-  font: .85rem var(--ui);
-  cursor: pointer;
-  min-width: var(--tap-size);
-  min-height: var(--tap-size);
-  padding: 0 .45rem;
-}
-.knot {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(transparent 15%, var(--canvas) 15% 85%, transparent 85%);
-}
-.knot::before {
-  content: "";
-  display: inline-block;
-  width: 20px;
-  height: 14px;
-  vertical-align: middle;
-  margin-right: .2rem;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 11C10 11 14 2 9 2S6 12 19 6' stroke='black' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-}
-.margins :is(.origin, .linked) .knot { color: var(--thread-color) }
-.margins .origin .knot { font-weight: bold }
-.margins .origin .summary { outline: var(--focus); outline-offset: 3px }
-.walk:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  position: fixed;
-  z-index: 3;
-  inset: auto 0 0;
-  padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom));
-  background: var(--canvas);
-  box-shadow: 0 -3px 18px #20233416;
-}
-.walk section { order: -1; width: 100%; display: flex; overflow-x: auto }
-.walk section a { white-space: nowrap; line-height: var(--tap-size); flex: none; color: var(--accent) }
-.walk img { display: block; max-height: 2rem; max-width: 2rem; margin: auto }
-.walk div { flex: 1 0 1px; display: flex; overflow-x: auto; scrollbar-width: none }
-.walk div > * {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 8rem;
-  flex: none;
-  line-height: var(--tap-size);
-}
-.walk div button { font: italic 1rem var(--prose); max-width: 5rem }
-.walk div button:last-of-type { color: var(--ink); max-width: 72% }
-.walk div button:only-child { max-width: 100% }
-.walk div button + button { box-shadow: inset 1px 0 var(--hover) }
-.walk button:disabled { color: var(--disabled, #babac4) }
-.walk > button { white-space: nowrap }
-.walk > button:last-of-type { font-size: 1.4rem }
-body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
+@layer components {
+  /* The command dialog and the standalone index share one list. */
+  dialog, main #index { --search-width: 38rem }
+  dialog:has(#index) {
+    width: min(var(--search-width), 94vw);
+    max-width: none;
+    margin: 8vh auto auto;
+    padding: 0;
+    border: 0;
+    border-radius: calc(2 * var(--control-radius));
+    box-shadow: 0 12px 60px #20233433;
+  }
+  dialog::backdrop { background: #20233440; backdrop-filter: blur(3px) }
+  body:has(dialog:modal) { overflow: hidden }
+  #index { color: var(--ink); max-width: var(--search-width); margin: auto }
+  dialog #index { display: flex; flex-direction: column; max-height: 82dvh }
+  #index header {
+    padding: 1.1rem 1.25rem .65rem;
+    background: var(--canvas);
+  }
+  #index h1 { font-size: 1.45rem; margin: 0 auto 0 0 }
+  #index button { font-size: .875rem }
+  main #index form { display: none }
+  main #index header { position: sticky; top: 0 }
+  main #index .results a { scroll-margin-top: 7rem }
+  #index input {
+    width: 100%;
+    padding: .65rem var(--control-gap);
+    border: 1px solid var(--rule);
+    border-radius: var(--control-radius);
+    font: 1rem var(--ui);
+    color: inherit;
+  }
+  #index input:focus-visible { outline: var(--focus); outline-offset: 1px }
+  dialog .results { overflow-y: auto; overscroll-behavior: contain }
+  .results { padding: 0 .55rem .6rem }
+  .results a:not([hidden]) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gutter);
+    padding: .65rem .7rem;
+    border-radius: var(--control-radius);
+    font: bold 1.05rem/1.25 var(--prose);
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .results small { display: block; font: .8rem/1.4 var(--ui); color: var(--muted) }
+  .results span small { margin-top: .18rem }
+  .results a > small { flex: none }
+  .results a:is(:hover, :focus-visible) { background: var(--surface); color: var(--accent) }
+  .results a:focus-visible { outline: var(--focus); outline-offset: -2px }
+  .results p { padding: 0 .7rem; color: var(--muted) }
 
-/* One reading column for the public notes and colophon. */
-.reading {
-  width: min(44rem, 94%);
-  margin: clamp(0rem, 3vw, 2rem) auto;
-  font: 1.1rem/1.58 var(--prose);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.reading :is(h1, h2, h3) { line-height: 1.15; text-wrap: balance }
-.reading h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: .25em 0 }
-.reading h2 { margin: 1.6em 0 .5em; font-size: 1.45em }
-.reading a { text-underline-offset: .15em; text-decoration-thickness: 1px }
-.reading :is(video, iframe) { max-width: 100% }
-.reading :is(p > img:only-child, video) { display: block; margin: 1.6em auto; max-height: 70vh }
-.reading :is(ol, ul) { padding-left: 1.4em }
-.reading blockquote { margin: 1.5em 6%; color: var(--muted) }
-.reading aside[role="note"] { margin-block: 1.5em; padding: var(--gutter); background: var(--surface); font: 1rem/1.5 var(--ui) }
-.reading aside[role="note"] > p:first-child { margin-top: 0; font-weight: 600 }
-.reading aside[role="note"] > p:last-child { margin-bottom: 0 }
-.reading pre { overflow: auto; padding: 1em; background: var(--surface); font-size: .85em }
-.reading :is(.meta, .footnotes) { font: .875rem/1.55 var(--ui); color: var(--muted) }
-.reading > .meta { margin-top: 2.5rem }
-.connections { container-type: inline-size }
-.connections h2 { font: bold 1rem var(--ui); margin-top: 2rem }
-.connections .grid { font: 1rem var(--ui); margin-top: 1rem }
-.connections .grid:not(:has(article:nth-child(4))) {
-  --card-width: 12rem;
-}
-@container (21rem <= width < 43rem) {
-  .connections .grid:has(article:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
-}
-.reason { display: block; margin-top: var(--inset); color: var(--muted); line-height: 1.35 }
+  @media (prefers-color-scheme: dark) {
+    dialog, #index input { background: var(--surface) }
+    .walk { --canvas: var(--surface) }
+    #index input::placeholder { color: var(--muted) }
+    dialog[open]::backdrop { background: #05060999 }
+  }
 
-.lead:has(.cover) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 1.5rem 0;
-}
-.lead:has(.cover) > * { box-shadow: 0 3px 12px #25190025 }
-.cover { width: 100%; height: 100%; object-fit: contain; background: var(--paper) }
-.lead:has(.cover) .title-page {
-  background: linear-gradient(90deg, var(--fold), var(--paper) 8%, var(--paper));
-  display: grid;
-  align-content: center;
-  text-align: center;
-  padding: clamp(.75rem, 3vw, 2rem);
-  font-size: clamp(.85rem, 2vw, 1.05rem);
-}
-.lead:has(.cover) h1 { font-size: clamp(1.2rem, 4vw, 2.1rem) }
-.lead:has(.cover) .meta { font-size: .85em }
+  .summary {
+    display: flow-root;
+    overflow-wrap: anywhere;
+    font: 1rem/1.32 Inter, var(--ui);
+  }
+  .summary a { color: var(--ink); text-decoration: none; font-weight: 540 }
+  .summary small { display: block; color: var(--muted); font-size: .76rem; margin-block: .3rem }
+  .summary img { display: block; max-height: 5rem; margin-bottom: .45rem }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto }
-  :root { --sheet-delay: calc(var(--open) / 2) }
-  dialog[open] { animation: arrive .13s ease-out }
+  .reason { display: block; margin-top: var(--inset); color: var(--muted); line-height: 1.35 }
 
-  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
-  /* Frank stays in place as the rest of the heading changes. */
-  .frank, .view-title { display: inline-block }
-  .frank { view-transition-name: frank }
-  .view-title { view-transition-name: view-title }
-  body > header nav { view-transition-name: categories }
-  #search { view-transition-name: search }
-  [data-scrolled] header :is(.frank, .view-title, nav, #search) { view-transition-name: none }
-  ::view-transition-group(frank), ::view-transition-group(view-title),
-  ::view-transition-group(categories), ::view-transition-group(search),
-  [data-motion="read"]::view-transition-group(root) { animation-duration: var(--navigate) }
-  ::view-transition-old(entry), ::view-transition-new(entry),
-  ::view-transition-old(view-title), ::view-transition-new(view-title) {
-    object-fit: none;
-    object-position: left center;
+  .lead:has(.cover) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 1.5rem 0;
+  }
+  .lead:has(.cover) > * { box-shadow: 0 3px 12px #25190025 }
+  .cover { width: 100%; height: 100%; object-fit: contain; background: var(--paper) }
+  .lead:has(.cover) .title-page {
+    background: linear-gradient(90deg, var(--fold), var(--paper) 8%, var(--paper));
+    display: grid;
+    align-content: center;
+    text-align: center;
+    padding: clamp(.75rem, 3vw, 2rem);
+    font-size: clamp(.85rem, 2vw, 1.05rem);
+  }
+  .lead:has(.cover) h1 { font-size: clamp(1.2rem, 4vw, 2.1rem) }
+  .lead:has(.cover) .meta { font-size: .85em }
+}
+
+@layer interactions {
+  .grid:not(.following) .summary a:focus-visible { outline: var(--focus); outline-offset: 2px }
+
+  @media (hover: hover) and (pointer: fine) {
+    .connections .grid:has(a:is(:hover, :focus-visible) .thumbnail) { z-index: 1 }
+  }
+
+  .threads {
+    overflow: visible;
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    fill: none;
+    stroke: var(--thread-color);
+    stroke-opacity: var(--thread-rest, .065);
   }
-  ::view-transition-old(view-title) { animation: title-away .1s ease-in both }
-  ::view-transition-new(view-title) { animation: title-in .15s .075s ease-out both }
-  @keyframes title-away { to { opacity: 0; translate: 0 -25% } }
-  @keyframes title-in { from { opacity: 0; translate: 0 25% } }
+  .threads ~ article { outline: 1px solid transparent; outline-offset: 4px }
+  .following article:not(.origin, .linked) { opacity: .52 }
+  .following.isolated article:not(.origin) { opacity: .8 }
+  .following article:is(.origin, .linked) { outline-color: color-mix(in srgb, var(--thread-color) 50%, transparent); background-color: var(--canvas) }
+  .following article.origin { outline-color: var(--thread-color); outline-width: 2px }
+  .following .origin .summary a:focus { outline: none }
+  .following path:not(.linked) { stroke-opacity: .025 }
+  .following path.linked { stroke-opacity: var(--thread-active, .45); stroke-width: 1.5 }
 
-  ::view-transition-old(entry), ::view-transition-new(entry) { object-position: left top }
-  ::view-transition-old(entry) { animation-duration: var(--feedback) }
-  ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
-  ::view-transition-group(entry), ::view-transition-group(date),
-  ::view-transition-group(window), ::view-transition-group(portrait) { animation-duration: var(--open) }
-
-  /* With no matching card, let the next page settle in under the header. */
-  [data-motion="read"]::view-transition-old(root),
-  [data-motion="read"]::view-transition-old(*):only-child { animation: clear-card .13s ease-in both }
-  [data-motion="read"]::view-transition-new(root) { animation: arrive .18s .07s ease-out both }
-  @keyframes arrive { from { opacity: 0; translate: 0 .45rem } }
-
-  /* Unpaired cards clear the way for the ones moving between grids. */
-  [data-motion="grid"]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
-  [data-motion="grid"]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
-  @keyframes clear-card { to { opacity: 0 } }
-
-  /* Keep the cover and envelope face up, in front of the emerging page. */
-  ::view-transition-group(binding), ::view-transition-group(envelope) {
+  .thread-hint {
+    position: fixed;
     z-index: 2;
-    animation-duration: var(--open);
-    animation-timing-function: cubic-bezier(.25, 0, .25, 1);
+    pointer-events: none;
+    inset-inline: var(--inset);
+    margin: auto;
+    width: fit-content;
+    max-width: min(38rem, 90vw);
+    white-space: pre-line;
+    background: var(--surface);
+    color: var(--ink);
+    padding: var(--inset) var(--control-gap);
+    line-height: 1.5;
+    box-shadow: 0 2px 12px #0002;
+    border-radius: var(--control-radius);
   }
-  ::view-transition-old(binding), ::view-transition-new(binding) {
-    height: 100%;
-    object-fit: contain;
+  .threads.raised { z-index: 2 }
+  .threads path.aimed { stroke-opacity: 1; stroke-width: 3 }
+
+  /* On touch screens the margin carries the thread between rows. */
+  .grid.margins {
+    padding-left: 2rem;
+    --card-width: 8.75rem;
+    row-gap: var(--inset);
+    align-items: stretch;
   }
-  ::view-transition-old(envelope), ::view-transition-new(envelope) { height: 100% }
-  ::view-transition-new(inside), ::view-transition-old(inside) {
-    animation: slide-right var(--open) ease-in-out both;
+  .margins article { position: relative; padding-bottom: var(--tap-size); background: transparent }
+  .margins.following article { outline: none; background: transparent }
+  .margins.following article:not(.origin, .linked) { opacity: 1 }
+  .margins.following article:not(.origin, .linked) .summary { opacity: .42 }
+  .margins.following article:not(.origin, .linked) .knot { color: var(--disabled, #a4a5b4) }
+  .margins.following .threads path { stroke-opacity: .68; stroke-width: 1.5 }
+  .knot, .walk button, .walk a {
+    border: none;
+    background: var(--canvas);
+    color: var(--muted);
+    font: .85rem var(--ui);
+    cursor: pointer;
+    min-width: var(--tap-size);
+    min-height: var(--tap-size);
+    padding: 0 .45rem;
   }
-  ::view-transition-new(paper), ::view-transition-old(paper) {
-    animation: slide-down var(--open) ease-in-out both;
+  .knot {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(transparent 15%, var(--canvas) 15% 85%, transparent 85%);
   }
-  @keyframes slide-right {
-    from { transform: translateX(-100%); clip-path: inset(0 0 0 100%) }
-    to { transform: translateX(0); clip-path: inset(0) }
+  .knot::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 14px;
+    vertical-align: middle;
+    margin-right: .2rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 11C10 11 14 2 9 2S6 12 19 6' stroke='black' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
   }
-  /* The sheet can be many screens long. Pull the first lines out of the
-     envelope and reveal only the visible distance, regardless of length. */
-  @keyframes slide-down {
-    from { transform: translateY(-8rem); clip-path: inset(8rem 0 calc(100% - 8rem)) }
-    90% { clip-path: inset(0 0 max(0px, 100% - 100vh)) }
-    to { transform: translateY(0); clip-path: inset(0) }
+  .margins :is(.origin, .linked) .knot { color: var(--thread-color) }
+  .margins .origin .knot { font-weight: bold }
+  .margins .origin .summary { outline: var(--focus); outline-offset: 3px }
+  .walk:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom));
+    background: var(--canvas);
+    box-shadow: 0 -3px 18px #20233416;
   }
-  ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: var(--sheet-delay) }
-  ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
-  [data-motion="card"]::view-transition-group(binding),
-  [data-motion="card"]::view-transition-group(envelope) {
-    animation-delay: var(--sheet-delay);
-    animation-fill-mode: both;
-    animation-timing-function: cubic-bezier(.75, 0, .75, 1);
+  .walk section { order: -1; width: 100%; display: flex; overflow-x: auto }
+  .walk section a { white-space: nowrap; line-height: var(--tap-size); flex: none; color: var(--accent) }
+  .walk img { display: block; max-height: 2rem; max-width: 2rem; margin: auto }
+  .walk div { flex: 1 0 1px; display: flex; overflow-x: auto; scrollbar-width: none }
+  .walk div > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 8rem;
+    flex: none;
+    line-height: var(--tap-size);
+  }
+  .walk div button { font: italic 1rem var(--prose); max-width: 5rem }
+  .walk div button:last-of-type { color: var(--ink); max-width: 72% }
+  .walk div button:only-child { max-width: 100% }
+  .walk div button + button { box-shadow: inset 1px 0 var(--hover) }
+  .walk button:disabled { color: var(--disabled, #babac4) }
+  .walk > button { white-space: nowrap }
+  .walk > button:last-of-type { font-size: 1.4rem }
+  body:has(.walk:not([hidden])) footer { padding-bottom: 8rem }
+}
+
+@layer transitions {
+  @media (prefers-reduced-motion: no-preference) {
+    .threads ~ article { transition: opacity 180ms ease-out, outline-color var(--feedback), background-color var(--feedback) }
+    .threads path { transition: stroke-opacity var(--feedback), stroke-width var(--feedback) }
+
+    @view-transition { navigation: auto }
+    :root { --sheet-delay: calc(var(--open) / 2) }
+    dialog[open] { animation: arrive .13s ease-out }
+
+    ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: ease-in-out }
+    /* Frank stays in place as the rest of the heading changes. */
+    .frank, .view-title { display: inline-block }
+    .frank { view-transition-name: frank }
+    .view-title { view-transition-name: view-title }
+    body > header nav { view-transition-name: categories }
+    #search { view-transition-name: search }
+    [data-scrolled] header :is(.frank, .view-title, nav, #search) { view-transition-name: none }
+    ::view-transition-group(frank), ::view-transition-group(view-title),
+    ::view-transition-group(categories), ::view-transition-group(search),
+    [data-motion="read"]::view-transition-group(root) { animation-duration: var(--navigate) }
+    ::view-transition-old(entry), ::view-transition-new(entry),
+    ::view-transition-old(view-title), ::view-transition-new(view-title) {
+      object-fit: none;
+      object-position: left center;
+      height: 100%;
+    }
+    ::view-transition-old(view-title) { animation: title-away .1s ease-in both }
+    ::view-transition-new(view-title) { animation: title-in .15s .075s ease-out both }
+    @keyframes title-away { to { opacity: 0; translate: 0 -25% } }
+    @keyframes title-in { from { opacity: 0; translate: 0 25% } }
+
+    ::view-transition-old(entry), ::view-transition-new(entry) { object-position: left top }
+    ::view-transition-old(entry) { animation-duration: var(--feedback) }
+    ::view-transition-new(entry) { animation-delay: .1s; animation-fill-mode: both }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s }
+    ::view-transition-group(entry), ::view-transition-group(date),
+    ::view-transition-group(window), ::view-transition-group(portrait) { animation-duration: var(--open) }
+
+    ::view-transition-old(portrait), ::view-transition-new(portrait) { height: 100%; object-fit: cover }
+
+    /* With no matching card, let the next page settle in under the header. */
+    [data-motion="read"]::view-transition-old(root),
+    [data-motion="read"]::view-transition-old(*):only-child { animation: clear-card .13s ease-in both }
+    [data-motion="read"]::view-transition-new(root) { animation: arrive .18s .07s ease-out both }
+    @keyframes arrive { from { opacity: 0; translate: 0 .45rem } }
+
+    /* Unpaired cards clear the way for the ones moving between grids. */
+    [data-motion="grid"]::view-transition-old(*):only-child { animation: clear-card .18s ease-in both }
+    [data-motion="grid"]::view-transition-new(*):only-child { animation: clear-card .2s .16s ease-in reverse both }
+    @keyframes clear-card { to { opacity: 0 } }
+
+    /* Keep the cover and envelope face up, in front of the emerging page. */
+    ::view-transition-group(binding), ::view-transition-group(envelope) {
+      z-index: 2;
+      animation-duration: var(--open);
+      animation-timing-function: cubic-bezier(.25, 0, .25, 1);
+    }
+    ::view-transition-old(binding), ::view-transition-new(binding) {
+      height: 100%;
+      object-fit: contain;
+    }
+    ::view-transition-old(envelope), ::view-transition-new(envelope) { height: 100% }
+    ::view-transition-new(inside), ::view-transition-old(inside) {
+      animation: slide-right var(--open) ease-in-out both;
+    }
+    ::view-transition-new(paper), ::view-transition-old(paper) {
+      animation: slide-down var(--open) ease-in-out both;
+    }
+    @keyframes slide-right {
+      from { transform: translateX(-100%); clip-path: inset(0 0 0 100%) }
+      to { transform: translateX(0); clip-path: inset(0) }
+    }
+    /* The sheet can be many screens long. Pull the first lines out of the
+       envelope and reveal only the visible distance, regardless of length. */
+    @keyframes slide-down {
+      from { transform: translateY(-8rem); clip-path: inset(8rem 0 calc(100% - 8rem)) }
+      90% { clip-path: inset(0 0 max(0px, 100% - 100vh)) }
+      to { transform: translateY(0); clip-path: inset(0) }
+    }
+    ::view-transition-new(inside), ::view-transition-new(paper) { animation-delay: var(--sheet-delay) }
+    ::view-transition-old(inside), ::view-transition-old(paper) { animation-direction: reverse }
+    [data-motion="card"]::view-transition-group(binding),
+    [data-motion="card"]::view-transition-group(envelope) {
+      animation-delay: var(--sheet-delay);
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(.75, 0, .75, 1);
+    }
   }
 }

@@ -1,32 +1,32 @@
-.letters, .h-entry[data-kind="letters"] {
+:scope {
   --letter-stock: var(--paper);
   --letter-stamp: url(stamp.svg) no-repeat;
 }
-.letters a {
+.summary a {
   display: block;
   background: var(--letter-stock) var(--letter-stamp) right .35rem top .3rem / 37% auto;
   box-shadow: inset 0 0 0 1px var(--fold), 0 1px 2px #0001;
   padding: .7rem;
 }
-.letters a, .h-entry[data-kind="letters"] .lead {
+.summary a, :scope.h-entry .lead {
   border-top: 3px solid;
   border-image: repeating-linear-gradient(120deg, #a74641 0 8px, transparent 8px 14px, #43618c 14px 22px, transparent 22px 28px) 3 0 0;
   font: italic 1rem/1.2 var(--prose);
   color: var(--stationery-ink);
 }
-.letters time { display: block; font: .7rem monospace; min-height: 24cqi }
-.letters span { display: block; text-align: center; text-wrap: balance; margin-bottom: .35rem }
-.letters small { font: .8rem/1.25 var(--prose); text-align: center }
+.summary time { display: block; font: .7rem monospace; min-height: 24cqi }
+.summary span { display: block; text-align: center; text-wrap: balance; margin-bottom: .35rem }
+:scope.letters small { font: .8rem/1.25 var(--prose); text-align: center }
 @container note (min-width: 14rem) {
-  .letters a { padding: 1rem; font-size: 1.2rem }
+  .summary a { padding: 1rem; font-size: 1.2rem }
 }
-.h-entry[data-kind="letters"] .lead {
+:scope.h-entry .lead {
   margin-top: 1.5rem;
   padding: 1.5rem 20% 1rem 6%;
   background: var(--letter-stock) var(--letter-stamp) 96% 1.5rem / 18%;
 }
-[data-kind="letters"] h1 { font: italic clamp(1.5rem, 4vw, 2.1rem)/1.2 var(--prose) }
-[data-kind="letters"] .e-content {
+:scope.h-entry h1 { font: italic clamp(1.5rem, 4vw, 2.1rem)/1.2 var(--prose) }
+.e-content {
   display: flow-root;
   padding: 1rem 6% 2rem;
   background: linear-gradient(var(--fold), var(--letter-stock) 1.4rem);

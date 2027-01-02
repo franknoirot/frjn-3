@@ -8,8 +8,16 @@ import { garden } from "./contract.ts";
 export const styles = contribute(garden.outputs, () => ({
   id: "styles",
   generate(_, kinds) {
-    const files = ["_includes/styles/base.css", ...kinds.map(k => "extensions/" + k.id + "/style.css")];
-    const css = files.map(file => readFileSync(file, "utf8")).join("\n");
+    // Keep the cascade independent of navigation order. Embedded notes start a new scope.
+    const schemas = kinds.map(k => k.id).sort().map(id => {
+      if (!/^[a-z][a-z0-9-]*$/.test(id)) throw Error("Invalid schema ID: " + id);
+      const css = readFileSync(`extensions/${id}/style.css`, "utf8").replace(/^./gm, "    $&");
+      return `@layer schemas.${id} {
+  @scope (article.${id}, [data-kind="${id}"]) to (:scope :is(article, .embed)) {
+${css}  }
+}`;
+    });
+    const css = [readFileSync("_includes/styles/base.css", "utf8"), ...schemas].join("\n");
     return {
       files: { "styles/base.css": css },
       links: [{ rel: "stylesheet", href: "/styles/base.css" }],

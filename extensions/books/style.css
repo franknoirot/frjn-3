@@ -1,19 +1,19 @@
 /* Keep captions out of the grid so revealing one never moves a thread. */
-.books { position: relative; anchor-scope: --book }
-.books:is(:hover, :focus-within) { z-index: 1 }
-.books a { display: grid; justify-items: center; font-size: .93rem }
-.books img {
+:scope.books { position: relative; anchor-scope: --book }
+:scope.books:is(:hover, :focus-within) { z-index: 1 }
+.summary a { display: grid; justify-items: center; font-size: .93rem }
+.summary img {
   height: 8.5rem;
   max-height: none;
   border-radius: 1px 3px 3px 1px;
   box-shadow: 1px 0 var(--canvas), 2px 0 #aaa, 3px 3px 5px #0003;
   margin: 0;
 }
-.books .caption {
+.caption {
   text-align: center;
   text-wrap: balance;
 }
-.books img + .caption {
+.summary img + .caption {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -24,13 +24,13 @@
   pointer-events: none;
   opacity: 0;
 }
-.books:is(:hover, :focus-within) img + .caption {
+:scope.books:is(:hover, :focus-within) img + .caption {
   inset: 100% 0 auto;
   opacity: 1;
 }
 @supports (anchor-scope: --book) and (position-area: bottom) {
-  .books a { anchor-name: --book }
-  .books:is(:hover, :focus-within) img + .caption {
+  .summary a { anchor-name: --book }
+  :scope.books:is(:hover, :focus-within) img + .caption {
     position: fixed;
     inset: auto;
     position-anchor: --book;
@@ -40,16 +40,16 @@
     box-sizing: border-box;
   }
 }
-.books small { font-weight: normal; margin-bottom: 0 }
+:scope.books small { font-weight: normal; margin-bottom: 0 }
 @media (prefers-color-scheme: dark) {
-  .books img + .caption { background: var(--surface) }
+  .summary img + .caption { background: var(--surface) }
 }
 @container note (min-width: 14rem) {
-  .books img { height: 11rem }
+  .summary img { height: 11rem }
 }
-.grid:has(.aimed) .books:hover img + .caption { opacity: 0 }
+.grid:has(.aimed) :scope:hover img + .caption { opacity: 0 }
 @media (prefers-reduced-motion: no-preference) {
-  .books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
+  :scope.books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
 }
-.margins .books:is(:hover, :focus-within) img + .caption { inset: 0; opacity: 0; position: absolute }
-.books .reason { text-align: center }
+.margins :scope:is(:hover, :focus-within) img + .caption { inset: 0; opacity: 0; position: absolute }
+.reason { text-align: center }

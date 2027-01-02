@@ -1,16 +1,16 @@
-.now .title { display: block }
-.now .summary { padding: .45rem .45rem .75rem; background: var(--canvas); box-shadow: 0 2px 6px #0002, 0 0 1px #0005 }
-.now .summary:not(:has(img)) { background: var(--highlight); padding: 1rem .8rem 1.35rem }
-.now a { display: block; font: italic 1.06rem/1.2 var(--prose) }
-.now time, [data-kind="now"] .lead time { display: block; font: .78rem/1.6 monospace; color: var(--pencil) }
-.now img { width: 100%; aspect-ratio: 1.55; object-fit: cover; max-height: none }
+.title { display: block }
+.summary { padding: .45rem .45rem .75rem; background: var(--canvas); box-shadow: 0 2px 6px #0002, 0 0 1px #0005 }
+.summary:not(:has(img)) { background: var(--highlight); padding: 1rem .8rem 1.35rem }
+.summary a { display: block; font: italic 1.06rem/1.2 var(--prose) }
+.summary time, .lead time { display: block; font: .78rem/1.6 monospace; color: var(--pencil) }
+.summary img { width: 100%; aspect-ratio: 1.55; object-fit: cover; max-height: none }
 @media (prefers-color-scheme: dark) {
-  .now .summary:has(img) { background: var(--surface) }
+  .summary:has(img) { background: var(--surface) }
 }
 @container note (min-width: 14rem) {
-  .now a { font-size: 1.25rem }
-  .now img { aspect-ratio: 1.8 }
+  .summary a { font-size: 1.25rem }
+  .summary img { aspect-ratio: 1.8 }
 }
-[data-kind="now"] h1 { font-weight: normal; font-style: italic }
-[data-kind="now"] .lead time { font-size: .9rem }
-[data-kind="now"] .e-content img:not(.embed img) { box-shadow: 0 2px 8px #0002; padding: var(--inset); box-sizing: border-box }
+:scope.h-entry h1 { font-weight: normal; font-style: italic }
+.lead time { font-size: .9rem }
+.e-content img { box-shadow: 0 2px 8px #0002; padding: var(--inset); box-sizing: border-box }

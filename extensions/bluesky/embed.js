@@ -31,7 +31,7 @@ export function blueskyCard(post, escape) {
   const images = (embed?.images ?? embed?.media?.images ?? [])
     .filter(i => i.thumb?.startsWith("https://cdn.bsky.app/"))
     .map(i => `<img loading="lazy" src="${escape(i.thumb)}" alt="${escape(i.alt || "")}">`).join("");
-  return `<a class="sky-post embed" href="${escape(url)}"><strong>${escape(author.displayName || author.handle)}</strong>
+  return `<a class="sky-post embed" data-kind="bluesky" href="${escape(url)}"><strong>${escape(author.displayName || author.handle)}</strong>
     <small>@${escape(author.handle)}</small><span>${escape(record.text)}</span>${images}
     <small>${date} · View on Bluesky ↗</small></a>`;
 }
