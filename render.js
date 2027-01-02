@@ -1,8 +1,19 @@
-import { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import slugify from "@sindresorhus/slugify";
 import nunjucks from "nunjucks";
-import { documentRecord, records, site } from "./standard.js";
+import { contribute } from "@kittycad/plankton";
+import { garden } from "./contract.ts";
+
+export const styles = contribute(garden.outputs, () => ({
+  id: "styles",
+  generate() {
+    return {
+      files: { "styles/base.css": readFileSync("_includes/styles/base.css", "utf8") },
+      links: [{ rel: "stylesheet", href: "/styles/base.css" }],
+    };
+  },
+}));
 
 const slug = value => slugify(value, { decamelize: false });
 const tagged = (notes, term) => notes.filter(n => n.topics.includes(term));
@@ -10,7 +21,6 @@ const tagged = (notes, term) => notes.filter(n => n.topics.includes(term));
 function templates() {
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(["_includes", "pages"]));
   env.addFilter("slugify", slug);
-  env.addFilter("documentUri", note => documentRecord(note)?.uri);
   env.addFilter("tagged", tagged);
   env.addFilter("section", (notes, kind) => notes.filter(n => n.kind === kind));
   env.addFilter("stamp", date => date && new Date(date).toLocaleDateString("en-US", {
@@ -24,19 +34,24 @@ function templates() {
   return env;
 }
 
-export function pages({ types, articles, notes: garden, colophon }) {
+export function pages({ types, articles, notes: garden, colophon, outputs }) {
   const env = templates();
   const schemas = Object.fromEntries(types.map(t => [t.id, t]));
   const archives = types.filter(t => !t.standalone).map(t => t.id);
   const terms = [...new Set(garden.flatMap(n => n.topics))].sort();
-  const common = { schemas, archives, garden, terms, publicationUri: site };
+  const common = { schemas, archives, garden, terms };
   const files = new Map();
+  const links = outputs.flatMap(output => output.links);
+  for (const output of outputs) for (const [path, body] of Object.entries(output.files)) {
+    if (/^(?:\/|.*\\)|(?:^|\/)\.\.?(?:\/|$)/.test(path) || files.has(path)) throw Error("Invalid output: " + path);
+    files.set(path, body);
+  }
   function page(url, data, template) {
     if (!/^\/(?:[^/\\]+\/)*$/.test(url) || url.split("/").some(p => p === "." || p === ".."))
       throw Error("Invalid path: " + url);
     const path = url.slice(1) + "index.html";
     if (files.has(path)) throw Error("Duplicate page: " + url);
-    const context = { ...data, ...common, page: { url } };
+    const context = { ...data, ...common, page: { url }, links: links.filter(l => !l.url || l.url === url) };
     if (template) context.content = env.render(template, context);
     files.set(path, env.render("layouts/base.njk", context).replaceAll("access_token=MAPBOX_PUBLIC_TOKEN",
       "access_token=" + encodeURIComponent(process.env.MAPBOX_PUBLIC_TOKEN || "")));
@@ -48,9 +63,6 @@ export function pages({ types, articles, notes: garden, colophon }) {
   page("/topics/", { title: "Topics" }, "topics.njk");
   page("/search/", { title: "Search" }, "search.njk");
   page("/colophon/", colophon);
-  files.set(".well-known/site.standard.publication", site);
-  files.set("standard.json", JSON.stringify(records(garden)));
-
   return files;
 }
 
@@ -60,7 +72,7 @@ export function render(result) {
   const dir = mkdtempSync("_site-");
   try {
     cpSync("public/_assets", dir + "/assets", { recursive: true });
-    for (const name of ["styles/inter", "styles/stamp.svg", "styles/base.css",
+    for (const name of ["styles/inter", "styles/stamp.svg",
       "thread-touch.js", "thread-hover.js", "threads.js", "search.js"])
       cpSync("_includes/" + name, dir + "/" + name, { recursive: true });
     for (const [path, content] of files) {
@@ -72,5 +84,5 @@ export function render(result) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  console.log(`Built ${files.size - 2} pages from ${result.notes.length} notes.`);
+  console.log(`Built ${[...files.keys()].filter(p => p.endsWith(".html")).length} pages from ${result.notes.length} notes.`);
 }

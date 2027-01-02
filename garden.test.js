@@ -1,6 +1,6 @@
 import { articleText, previewDescription } from "./article-text.js";
 import { blueskyPost, blueskyCard } from "./bluesky.js";
-import { documentRecord, records, site } from "./standard.js";
+import { documentRecord, records, site } from "./extensions/standard/records.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { entry, weave } from "./garden.js";
@@ -128,7 +128,7 @@ test("Posts and Now share readable text and preserve their original record keys"
 });
 
 test("a prose edit updates the existing AT Protocol document", async () => {
-  const { writesFor } = await import("./standard-sync.js");
+  const { writesFor } = await import("./extensions/standard/sync.js");
   const post = note("entry", { created: "2025-04-12", kind: "posts" });
   post.url = "/posts/entry/";
   const before = documentRecord({ ...post, textContent: "old" });
@@ -140,7 +140,7 @@ test("a prose edit updates the existing AT Protocol document", async () => {
 
 test("deploy hook publishes only changed site metadata from production main", async t => {
   const { default: hook } = await import("./netlify/functions/deploy-succeeded.mjs");
-  const { writesFor } = await import("./standard-sync.js");
+  const { writesFor } = await import("./extensions/standard/sync.js");
   const all = records([{ ...note("2026-12-31", { kind: "now" }), textContent: "A winter note." }]);
   all[1].value.path = "/now/2026-12-31/";
   const current = new Map(all.map(r => [r.uri, r.value]));
@@ -202,4 +202,11 @@ test("previews end at a sentence or truncate a long opening sentence at a word",
   assert.equal(excerpt("Short sentence. Another " + long), "Short sentence.");
   assert.match(excerpt(long), /word…$/);
   assert.ok(excerpt(long).length <= 225);
+});
+
+test("a deployment without publication discovery skips the publishing account", async t => {
+  const { default: hook } = await import("./netlify/functions/deploy-succeeded.mjs");
+  const request = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+  await hook({ json: async () => ({ payload: { context: "production", branch: "main" } }) });
+  assert.equal(request.mock.callCount(), 1);
 });

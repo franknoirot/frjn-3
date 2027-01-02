@@ -12,10 +12,8 @@
   {% set summary = current.description or description or 'Writings from Brooklyn, a digital garden.' %}
   <meta name="description" content="{{ summary | escape }}">
   <meta property="og:description" content="{{ summary | escape }}">
-  <link rel="site.standard.publication" href="{{ publicationUri }}">
-  {% if current %}{% set documentUri = current | documentUri %}
-  {% if documentUri %}<link rel="site.standard.document" href="{{ documentUri }}">{% endif %}{% endif %}
-  <link rel="stylesheet" href="/styles/base.css">
+  {% for link in links %}<link rel="{{ link.rel }}" href="{{ link.href }}">
+  {% endfor %}
   <script type="module" src="/search.js"></script>
   <script>{% include "transitions.js" %}</script>
 </head>

@@ -14,7 +14,7 @@ export function entry(type, { slug, data, aliases = [], links = [] }) {
   const created = fields?.created || data.created;
   return {
     ...fields, kind, slug, aliases: [...aliases], url: "/" + (type.standalone ? "" : kind + "/") + slug + "/",
-    label: type.singular || type.label, standard: type.standard,
+    label: type.singular || type.label, excerpt: type.excerpt,
     title: data.title || fields?.title || slug, created, date: data.updated || created || data.date,
     terms: [...new Set(terms)], stage: data.growthStage, description: data.description,
     thumbnail: asset(data.thumbnail || fields?.thumbnail || data.image), links: new Set(links),

@@ -37,10 +37,9 @@ export function blueskyCard(post, escape) {
 }
 
 // One cache per mounted extension. Failed requests leave the author's link intact.
-/** @returns {Extract<import("./contract.ts").Capability, { phase: "enhance" }>["execute"]} */
 export function bluesky(escape) {
   const cards = new Map();
-  return async (_, { tokens, signal, note }) => {
+  return async ({ tokens, signal, note }) => {
     const seen = new Set();
     const inserts = [];
     for (const [i, block] of tokens.entries()) {

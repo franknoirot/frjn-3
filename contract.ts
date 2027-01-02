@@ -1,6 +1,5 @@
 import { contract, Facet } from "@kittycad/plankton";
 import type { entry } from "./garden.js";
-import type Token from "markdown-it/lib/token.mjs";
 
 export type Note = ReturnType<typeof entry>;
 export type Fields = {
@@ -18,7 +17,7 @@ export type Source = {
 
 /** A kind owns its source, indexing policy and paired card/article template. */
 export type Kind = {
-  id: string; label: string; singular?: string; standalone?: boolean; standard?: boolean;
+  id: string; label: string; singular?: string; standalone?: boolean; excerpt?: boolean;
   load: (signal: AbortSignal) => Source[] | Promise<Source[]>;
   describe?: (data: Fields, slug: string) => {
     title?: string; created?: string; terms?: (string | undefined)[]; thumbnail?: string;
@@ -26,14 +25,21 @@ export type Kind = {
   };
 };
 
-/** ZDS's executor capabilities, scoped to a build snapshot. One renderer per
- * source, with optional contributions over its parsed Markdown before layout. */
-type Context = { src: string; signal: AbortSignal; notes: Note[]; note?: Note };
-type Enhancement = (tokens: Token[]) => Promise<void>;
-export type Capability = { id: string; matches: string } & (
-  | { phase: "render"; execute: (contents: string, context: Context & { enhance: Enhancement }) => Promise<string> }
-  | { phase: "enhance"; execute: (contents: string, context: Context & { tokens: Token[] }) => Promise<void> }
-);
+/** One matching renderer owns each source. Format-specific hooks stay local. */
+export type Context = { src: string; signal: AbortSignal; notes: Note[]; note: Note | undefined };
+export type Capability = {
+  id: string; matches: string;
+  execute: (contents: string, context: Context) => string | Promise<string>;
+};
+
+/** Generated resources can advertise themselves site-wide or on one page. */
+type Output = {
+  id: string;
+  generate: (notes: Note[], kinds: readonly Kind[]) => {
+    files: Record<string, string>;
+    links: { rel: string; href: string; url?: string }[];
+  };
+};
 
 function unique<T extends { id: string }>(items: readonly T[]) {
   const ids = new Set<string>();
@@ -45,6 +51,7 @@ function unique<T extends { id: string }>(items: readonly T[]) {
 }
 
 export const garden = contract({
+  outputs: new Facet("garden.outputs", unique<Output>),
   kinds: new Facet("garden.kinds", unique<Kind>),
   capabilities: new Facet("executors.capabilities", unique<Capability>),
 });

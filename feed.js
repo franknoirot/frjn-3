@@ -2,7 +2,7 @@ import { contribute } from "@kittycad/plankton";
 import { escapeHtml } from "markdown-it/lib/common/utils.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { garden } from "./contract.ts";
-import { did, publication } from "./standard.js";
+import { did, origin } from "./identity.js";
 import { visible } from "./bluesky.js";
 
 const profile = actor => "https://bsky.app/profile/" + encodeURIComponent(actor).replaceAll("%3A", ":");
@@ -38,7 +38,7 @@ function source({ uri, record, author, embed }) {
   const card = media?.external;
   const external = web(card?.uri) && {
     uri: card.uri, title: card.title,
-    path: card.uri.startsWith(publication.url + "/") && new URL(card.uri).pathname.replace(/\/?$/, "/"),
+    path: card.uri.startsWith(origin + "/") && new URL(card.uri).pathname.replace(/\/?$/, "/"),
   };
   const quoted = embed?.record?.record ?? embed?.record;
   const quote = quoted?.value?.$type === "app.bsky.feed.post" && visible(quoted) && {
@@ -102,8 +102,8 @@ async function load(signal) {
 
 /** @type {import("./contract.ts").Capability} */
 const renderer = {
-  id: "bluesky.render", matches: ".bsky", phase: "render",
-  execute: async contents => richText(JSON.parse(contents)),
+  id: "bluesky.render", matches: ".bsky",
+  execute: contents => richText(JSON.parse(contents)),
 };
 
 export default [

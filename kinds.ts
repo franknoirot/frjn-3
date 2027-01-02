@@ -22,7 +22,7 @@ export function folder(kind: Omit<Kind, "load">) {
   }));
 }
 
-export const posts = folder({ id: "posts", label: "Posts", singular: "Post", standard: true,
+export const posts = folder({ id: "posts", label: "Posts", singular: "Post", excerpt: true,
   describe: d => ({ terms: [d.category], thumbnail: d.coverImg }) });
 export const books = folder({ id: "books", label: "Books", singular: "Book",
   describe: d => ({ terms: [d.author, d.editor, d.category], author: d.author || d.editor,
@@ -31,7 +31,7 @@ export const projects = folder({ id: "projects", label: "Projects", singular: "P
   describe: d => ({ terms: [d.organization, ...split(d.tools)], thumbnail: d.image }) });
 export const letters = folder({ id: "letters", label: "Letters", singular: "Letter",
   describe: d => ({ terms: [d.to], title: d.subject || "Letter to " + d.to, to: d.to, subject: d.subject }) });
-export const now = folder({ id: "now", label: "Now", standard: true,
+export const now = folder({ id: "now", label: "Now", excerpt: true,
   describe: (_, slug) => ({ created: slug }) });
 export const pages = folder({ id: "pages", label: "Pages", singular: "Page", standalone: true });
 

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { liveRecords, plan } from "./standard-sync.js";
+import { liveRecords, plan } from "./extensions/standard/sync.js";
 
 const local = JSON.parse(readFileSync("_site/standard.json", "utf8"));
 const batch = await plan(local);
