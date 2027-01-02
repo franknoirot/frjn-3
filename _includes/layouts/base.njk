@@ -1,5 +1,4 @@
-{% set garden = collections.garden %}
-{% set current = garden | lookup(page.url) %}
+{% set current = note %}
 {% set notes = garden %}
 {% if archive %}{% set notes = garden | section(archive) %}{% endif %}
 {% if topic %}{% set notes = garden | tagged(topic) %}{% endif %}

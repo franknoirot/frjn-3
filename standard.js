@@ -31,7 +31,7 @@ function timestamp(date) {
 }
 
 export function documentRecord(note) {
-  if (!["posts", "now"].includes(note.kind)) return;
+  if (!note.standard) return;
   const publishedAt = timestamp(note.created);
   const value = { $type: "site.standard.document", site, path: note.url, title: note.title, publishedAt, textContent: note.textContent };
   if (note.description) value.description = note.description;

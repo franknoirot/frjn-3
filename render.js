@@ -1,0 +1,71 @@
+import { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import slugify from "@sindresorhus/slugify";
+import nunjucks from "nunjucks";
+import { documentRecord, records, site } from "./standard.js";
+
+const slug = value => slugify(value, { decamelize: false });
+const tagged = (notes, term) => notes.filter(n => n.topics.includes(term));
+
+function templates() {
+  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(["_includes", "pages"]));
+  env.addFilter("slugify", slug);
+  env.addFilter("documentUri", note => documentRecord(note)?.uri);
+  env.addFilter("tagged", tagged);
+  env.addFilter("section", (notes, kind) => notes.filter(n => n.kind === kind));
+  env.addFilter("stamp", date => date && new Date(date).toLocaleDateString("en-US", {
+    dateStyle: "medium", timeZone: "UTC",
+  }));
+  env.addFilter("threadTitles", notes => {
+    const visible = new Set(notes.map(n => n.url));
+    return Object.fromEntries(notes.flatMap(note => [...note.incoming, ...note.outgoing])
+      .filter(n => !visible.has(n.url)).map(n => [n.url, n.title]));
+  });
+  return env;
+}
+
+export function render({ types, articles, notes: garden, colophon }) {
+  const env = templates();
+  const schemas = Object.fromEntries(types.map(t => [t.id, t]));
+  const archives = types.filter(t => !t.standalone).map(t => t.id);
+  const terms = [...new Set(garden.flatMap(n => n.topics))].sort();
+  const common = { schemas, archives, garden, terms, publicationUri: site };
+  const files = new Map();
+  function page(url, data, template) {
+    if (!/^\/(?:[^/\\]+\/)*$/.test(url) || url.split("/").some(p => p === "." || p === ".."))
+      throw Error("Invalid path: " + url);
+    const path = url.slice(1) + "index.html";
+    if (files.has(path)) throw Error("Duplicate page: " + url);
+    const context = { ...data, ...common, page: { url } };
+    if (template) context.content = env.render(template, context);
+    files.set(path, env.render("layouts/base.njk", context).replaceAll("access_token=MAPBOX_PUBLIC_TOKEN",
+      "access_token=" + encodeURIComponent(process.env.MAPBOX_PUBLIC_TOKEN || "")));
+  }
+  page("/", { title: "Frank Noirot", gridView: true });
+  for (const archive of archives) page("/" + archive + "/", { archive, gridView: true });
+  for (const topic of terms) page("/topics/" + slug(topic) + "/", { topic, gridView: true });
+  for (const note of garden) page(note.url, { ...articles.get(note.url), kind: note.kind, note }, "layouts/note.njk");
+  page("/topics/", { title: "Topics" }, "topics.njk");
+  page("/search/", { title: "Search" }, "search.njk");
+  page("/colophon/", colophon);
+  files.set(".well-known/site.standard.publication", site);
+  files.set("standard.json", JSON.stringify(records(garden)));
+
+  // Stage a complete tree so failed builds and removed notes leave no partial pages.
+  const dir = mkdtempSync("_site-");
+  try {
+    cpSync("public/_assets", dir + "/assets", { recursive: true });
+    for (const name of ["styles/inter", "styles/stamp.svg", "styles/base.css",
+      "thread-touch.js", "thread-hover.js", "threads.js", "search.js"])
+      cpSync("_includes/" + name, dir + "/" + name, { recursive: true });
+    for (const [path, content] of files) {
+      mkdirSync(dirname(dir + "/" + path), { recursive: true });
+      writeFileSync(dir + "/" + path, content);
+    }
+    rmSync("_site", { recursive: true, force: true });
+    renameSync(dir, "_site");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  console.log(`Built ${files.size - 2} pages from ${garden.length} notes.`);
+}

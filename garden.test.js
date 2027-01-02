@@ -5,8 +5,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { entry, weave } from "./garden.js";
 
+import { Registry } from "@kittycad/plankton";
+import kinds from "./kinds.ts";
+import { garden } from "./contract.ts";
+
+const registry = new Registry();
+await registry.configure(kinds);
+const types = registry.get(garden.kinds);
+await registry.dispose();
+
 function note(slug, data = {}) {
-  return entry({ url: "/" + slug + "/", page: { fileSlug: slug }, data: { kind: "posts", ...data } });
+  const type = types.find(t => t.id === (data.kind || "posts"));
+  return entry(type, { slug, data });
 }
 
 test("Obsidian tags and project tools split on commas, people's names stay intact", () => {
@@ -36,7 +46,7 @@ test("specific terms outrank broad genres", () => {
     note("a", { tags: "fiction, comedy" }), note("b", { tags: "fiction" }),
     note("c", { tags: "fiction" }), note("d", { tags: "comedy" }),
   ]);
-  assert.equal(result.related[0].url, "/d/");
+  assert.equal(result.related[0].url, "/posts/d/");
 });
 
 test("grid connections include direct references in either direction exactly once", () => {

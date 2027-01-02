@@ -1,0 +1,15 @@
+{% from "components/title.njk" import title %}
+{% macro card(n) %}
+  {{ title(n, "window") }}
+{% endmacro %}
+
+{% macro article() %}
+<div class="lead">
+<div class="title-page">
+<h1 class="p-name"{% if not image %} data-part="entry"{% endif %}>{{ note.title }}</h1>
+  <p>{{ role }}{% if organization %} for {{ organization }}{% endif %}</p>
+  {% if tools %}<p class="meta">{{ tools }}</p>{% endif %}
+</div></div>
+{% if image %}<img class="project-window" data-part="window" src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
+<div class="e-content">{{ content | safe }}</div>
+{% endmacro %}

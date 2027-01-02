@@ -2,7 +2,6 @@
 title: About this site
 prose: true
 description: Colophon is such a fun but useless term
-layout: layouts/base.njk
 ---
 
 # Colophon (about this site)
@@ -19,7 +18,7 @@ The book covers and envelopes open with cross-document [View Transitions](https:
 
 ## Tech
 
-The site is built with the [Eleventy](https://www.11ty.dev) static site generator. I use [Netlify](https://www.netlify.com) to host the site and [GitHub](https://github.com) to store the source code. My content is stored in a private repo and vendored in as a Git submodule, and I wrote an adapter plugin between Obsidian and Eleventy.
+The site is built with [Plankton](https://github.com/zoodotdev/plankton). Each kind of note brings its own way of showing up in the grid and on the page. A little Obsidian plugin copies the notes and images selected for publication to [GitHub](https://github.com/franknoirot/frjn-3). [Netlify](https://www.netlify.com) builds and serves the static files.
 
 Follow a link to [the post about the first 954 lines](/posts/925-lines-of-code/), for example. The backlinks at the bottom show which notes point to it. The [topic index](/topics/) picks up other connections from the notes’ tags, authors, and tools.
 

@@ -1,0 +1,17 @@
+{% from "components/title.njk" import date %}
+{% macro card(n) %}
+  <a data-part="envelope" href="{{ n.url }}" aria-label="{{ n.title }}, {{ n.date | stamp }}">
+    {{ date(n) }}
+    <span class="title">{{ n.to or n.title }}</span>
+    {% if n.subject %}<small>{{ n.subject }}</small>{% endif %}
+  </a>
+{% endmacro %}
+
+{% macro article() %}
+<div class="lead" data-part="envelope">
+<div class="title-page">
+<h1 class="p-name">{{ note.title }}</h1>
+  <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
+</div></div>
+<div class="e-content" data-part="paper">{{ content | safe }}</div>
+{% endmacro %}

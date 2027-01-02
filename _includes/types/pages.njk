@@ -1,0 +1,9 @@
+{% from "components/title.njk" import title %}
+{% macro card(n) %}
+  {{ title(n, "portrait") }}
+  <small>{{ n.description }}</small>
+{% endmacro %}
+
+{% macro article() %}
+<div class="e-content">{{ content | safe }}</div>
+{% endmacro %}

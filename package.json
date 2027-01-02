@@ -3,26 +3,36 @@
   "type": "module",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "node --test garden.test.js",
+    "test": "node --test *.test.js",
+    "check": "tsc --noEmit",
     "standard": "node publish.js",
-    "build": "eleventy",
-    "build-nocolor": "cross-env NODE_DISABLE_COLORS=1 eleventy",
-    "start": "eleventy --serve --quiet",
-    "debug": "cross-env DEBUG=Eleventy* eleventy",
-    "debugstart": "cross-env DEBUG=Eleventy* eleventy --serve --quiet",
-    "benchmark": "cross-env DEBUG=Eleventy:Benchmark* eleventy",
-    "linecount": "git ls-files -- ':!:pnpm-lock.yaml' ':!:public/*' ':!:LICENSE' ':!:content' ':!:*.woff2' | xargs wc -l"
+    "build": "node build.ts",
+    "start": "node serve.js",
+    "linecount": "git ls-files -- ':!:pnpm-lock.yaml' ':!:public/*' ':!:LICENSE' ':!:content' ':!:*.woff2' | grep -v '^vendor/' | xargs wc -l"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0",
-    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
-    "glob": "^11.0.1",
+    "@kittycad/plankton": "file:vendor/kittycad-plankton-0.1.0-rc.1.tgz",
+    "@preact/signals-core": "^1.14.4",
+    "@sindresorhus/slugify": "^2.2.1",
+    "@types/node": "^22",
+    "@types/markdown-it": "^14",
+    "@types/js-yaml": "^4",
+    "@types/nunjucks": "^3",
+    "@types/prismjs": "^1",
     "html-to-text": "^9.0.5",
-    "markdown-it-footnote": "^4.0.0"
+    "js-yaml": "^4.1.1",
+    "markdown-it": "^14",
+    "markdown-it-footnote": "^4.0.0",
+    "nunjucks": "^3",
+    "prismjs": "^1.30",
+    "sirv": "^3",
+    "typescript": "^5.9"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

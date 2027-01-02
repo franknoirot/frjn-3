@@ -1,0 +1,14 @@
+{% from "components/title.njk" import title %}
+{% macro card(n) %}
+  {{ title(n, "date") }}
+{% endmacro %}
+
+{% macro article() %}
+<div class="lead">
+<div class="title-page">
+<time data-part="date" datetime="{{ note.slug }}">{{ note.slug | stamp }}</time>
+<h1 class="p-name" data-part="entry">{{ note.title }}</h1>
+</div></div>
+<div class="e-content">{{ content | safe }}</div>
+<p><em>– frank</em></p>
+{% endmacro %}

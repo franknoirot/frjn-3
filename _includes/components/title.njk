@@ -1,0 +1,12 @@
+{% macro title(n, imagePart) %}
+  {% set part = imagePart if n.thumbnail and imagePart != "date" %}
+  <a href="{{ n.url }}">
+    {% if n.thumbnail %}<img {% if part %}data-part="{{ part }}" {% endif %}src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+    {% if imagePart == "date" %}{{ date(n, true) }}{% endif %}
+    <span class="title"{% if not part %} data-part="entry"{% endif %}>{{ n.title }}</span>
+  </a>
+{% endmacro %}
+
+{% macro date(n, shared) %}
+  {% if n.date %}<time{% if shared %} data-part="date"{% endif %}>{{ n.date | stamp }}</time>{% endif %}
+{% endmacro %}

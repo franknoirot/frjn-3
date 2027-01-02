@@ -1,0 +1,26 @@
+{% macro card(n) %}
+  <a href="{{ n.url }}">
+    {% if n.thumbnail %}<img data-part="binding" src="{{ n.thumbnail }}" alt="" loading="lazy">{% endif %}
+    <span class="caption"><span class="title"{% if not n.thumbnail %} data-part="entry"{% endif %}>{{ n.title }}</span>
+      <small>{{ [n.author, n.year] | select | join(" · ") }}</small>
+    </span>
+  </a>
+{% endmacro %}
+
+{% macro article() %}
+<div class="lead">
+{% if coverImg %}<img class="cover" data-part="binding" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
+<div class="title-page"{% if coverImg %} data-part="inside"{% endif %}>
+<h1 class="p-name"{% if not coverImg %} data-part="entry"{% endif %}>{{ note.title }}</h1>
+  <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
+  <p class="meta">
+    {% if translator %}Translated by {{ translator }} · {% endif %}
+    {% if firstPublished %}First published in {{ firstPublished }} · {% endif %}
+    {% if pages %}{{ pages }} pages · {% endif %}{{ format }}
+    <br>{{ 'Currently checked out' if isBorrowed else 'Available to borrow' }}
+  </p>
+</div></div>
+<div class="e-content">{{ content | safe }}</div>
+  <h2>Citation</h2>
+  {% include "components/citation.njk" %}
+{% endmacro %}

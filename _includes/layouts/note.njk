@@ -1,42 +1,7 @@
----
-layout: layouts/base.njk
----
 {% from "components/list.njk" import card %}
-{% set note = collections.garden | lookup(page.url) %}
+{% import "types/" + kind + ".njk" as view with context %}
 <article class="h-entry" data-kind="{{ kind }}">
-{% if kind != 'pages' %}
-<div class="lead"{% if kind == "letters" %} data-part="envelope"{% endif %}>
-{% if coverImg %}<img class="cover" data-part="binding" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
-<div class="title-page"{% if coverImg %} data-part="inside"{% endif %}>
-{% if kind == "now" %}<time data-part="date" datetime="{{ page.fileSlug }}">{{ page.fileSlug | stamp }}</time>{% endif %}
-<h1 class="p-name"{% if not coverImg and kind != "letters" and not (kind == "projects" and image) %} data-part="entry"{% endif %}>{{ note.title }}</h1>
-{% if kind == "books" %}
-  <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
-  <p class="meta">
-    {% if translator %}Translated by {{ translator }} · {% endif %}
-    {% if firstPublished %}First published in {{ firstPublished }} · {% endif %}
-    {% if pages %}{{ pages }} pages · {% endif %}{{ format }}
-    <br>{{ 'Currently checked out' if isBorrowed else 'Available to borrow' }}
-  </p>
-{% elif kind == "posts" %}
-  {% if description %}<p class="p-summary"><em>{{ description }}</em></p>{% endif %}
-  <p class="meta">{{ category | capitalize }} · {{ growthStage | capitalize }} · Posted {{ created | stamp }}
-  {% if updated and updated | stamp != created | stamp %} · Last tended {{ updated | stamp }}{% endif %}</p>
-{% elif kind == "projects" %}
-  <p>{{ role }}{% if organization %} for {{ organization }}{% endif %}</p>
-  {% if tools %}<p class="meta">{{ tools }}</p>{% endif %}
-{% elif kind == "letters" %}
-  <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
-{% endif %}
-</div></div>
-{% endif %}
-{% if kind == "projects" and image %}<img class="project-window" data-part="window" src="/assets/{{ image }}" alt="{{ title }}">{% endif %}
-<div class="e-content"{% if kind == "letters" %} data-part="paper"{% endif %}>{{ content | safe }}</div>
-{% if kind == "now" %}<p><em>– frank</em></p>{% endif %}
-{% if kind == "books" %}
-  <h2>Citation</h2>
-  {% include "components/citation.njk" %}
-{% endif %}
+{{ view.article() }}
 </article>
 {% if note.topics.length %}
 <p class="meta">Filed under
