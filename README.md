@@ -30,17 +30,19 @@ live in `pages/`. The vault stays portable.
 
 ## Adding a content type
 
-[build.ts](build.ts) mounts [two facets](contract.ts) in a fresh registry for
-each build. A kind loads snapshots and describes them for the grid. An executor
-renders a matching snapshot. All addresses are known before Markdown runs.
-[garden.js](garden.js) connects the results after every executor finishes.
+[build.ts](build.ts) mounts extensions in a fresh Plankton registry.
+[The site contract](contract.ts) defines three facets. Kinds load content,
+executors render it, and outputs contribute files and discovery links.
+[Markdown](markdown.ts) owns its own token transforms. Other renderers only
+need an ID, a source suffix and an execute function.
 
-For a new Markdown folder, add a contribution to the array in [kinds.ts](kinds.ts),
-for example `folder({ id: "walks", label: "Walks", singular: "Walk" })`.
-Put notes in `public/walks/` and define `card(n)` and `article()` in
-`_includes/types/walks.njk`. Use `describe` to add topic terms, `standalone`
-for root pages without an archive, and `standard` only for dated articles
-intended for public syndication.
+To add a Markdown type, copy [the Posts extension](extensions/posts)
+to `extensions/walks/`. Set the ID to `walks` in `index.ts`, register it in
+[kinds.ts](kinds.ts) and put notes in `public/walks/`. Each type has a
+`view.njk` with `card(n)` and `article()` macros and a `style.css` bundled
+into the shared stylesheet. [The article macro](_includes/components/article.njk)
+handles the heading, body and shared transition markup. Use `describe` for
+topic terms, `standalone` for root pages and `excerpt` for opening previews.
 
 A different source can contribute an async `load(signal)` and a renderer for
 its own suffix. Supply external permalinks or AT URIs in `aliases` and outbound
@@ -56,7 +58,7 @@ code samples. Common ground favors shared neighbors and specific terms.
 
 ## Bluesky archive
 
-[The Bluesky extension](feed.js) follows the public author feed by DID on
+[The Bluesky extension](extensions/bluesky/feed.js) follows the public author feed by DID on
 each production build. It includes original top-level posts and quote posts,
 skipping replies, reposts and labelled posts. The grid lives at `/bluesky/`
 and each post at `/bluesky/<record-key>/`. No account credentials are needed.
@@ -80,11 +82,17 @@ with `[these words](https://bsky.app/profile/franknoirot.co/post/3n5lxbnrqx22c)`
 The build adds a linked card with the author, text, date and any photos. Readers
 load photos from Bluesky's CDN. No embed script runs. If the post is unavailable
 or labelled, the link stays. Cards refresh on the next build.
-The optional `bluesky.embed` capability in [executors.ts](executors.ts)
-enhances parsed tokens after the article text and preview have been captured.
-Removing `embeds` from the build removes those requests.
+The [Bluesky extension](extensions/bluesky/index.ts) groups the archive
+and Markdown embeds. Remove `bluesky` from [build.ts](build.ts) to drop
+both, including the network requests, category, profile link and styles.
+Authored links remain in the notes.
 
 ## Standard.site
+
+[The publishing extension](extensions/standard/index.ts) captures author text
+before embeds, then adds document aliases before the graph is woven. Removing
+`standard` from [build.ts](build.ts) drops the records, discovery links and proof.
+The deploy hook skips publishing when the live proof returns 404.
 
 Posts and Now entries share one [Standard.site publication](https://standard.site/docs/introduction/).
 The build writes the publication proof, document links and a full-text manifest

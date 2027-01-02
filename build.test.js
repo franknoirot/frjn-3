@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { contribute, factory } from "@kittycad/plankton";
 import { garden } from "./contract.ts";
-import { collect } from "./build.ts";
+import { collect, extensions } from "./build.ts";
 import { markdown } from "./markdown.ts";
-import { embeds } from "./extensions/bluesky/index.ts";
+import bluesky, { embeds } from "./extensions/bluesky/index.ts";
 import standard from "./extensions/standard/index.ts";
-import feed, { archive } from "./feed.js";
+import feed, { archive } from "./extensions/bluesky/feed.js";
 import { did } from "./identity.js";
 import { records, publishes } from "./extensions/standard/records.js";
 
@@ -109,11 +109,16 @@ test("assembly rejects duplicate IDs and releases owners on failed builds", asyn
 });
 
 test("the site renders the registered types, valid dates and Standard.site discovery offline", async () => {
-  const { default: kinds, read } = await import("./kinds.ts");
+  const { read } = await import("./vault.ts");
   const { pages } = await import("./render.js");
-  const result = await collect([kinds, markdown, standard], { prose: read("pages/colophon.md") });
+  const result = await collect(extensions.filter(item => item !== bluesky), { prose: read("pages/colophon.md") });
   const files = pages(result);
   const home = files.get("index.html");
+  assert.doesNotMatch(home, /href="\/bluesky\/|rel="me"/);
+  assert.ok(!files.has("bluesky/index.html"));
+  assert.doesNotMatch(files.get("styles/base.css"), /\.bluesky|\.sky-post/);
+  assert.match(files.get("styles/base.css"), /\.letters/);
+  assert.ok(files.has("styles/stamp.svg"));
   const manifest = JSON.parse(files.get("standard.json"));
   assert.equal(manifest[0].uri, files.get(".well-known/site.standard.publication"));
   assert.equal(manifest.length, result.notes.filter(publishes).length + 1);

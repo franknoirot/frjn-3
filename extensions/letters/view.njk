@@ -7,11 +7,9 @@
   </a>
 {% endmacro %}
 
+{% from "components/article.njk" import articleBody with context %}
 {% macro article() %}
-<div class="lead" data-part="envelope">
-<div class="title-page">
-<h1 class="p-name">{{ note.title }}</h1>
+{% call articleBody(envelope=true) %}
   <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
-</div></div>
-<div class="e-content" data-part="paper">{{ content | safe }}</div>
+{% endcall %}
 {% endmacro %}

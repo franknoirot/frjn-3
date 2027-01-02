@@ -7,9 +7,11 @@ import { garden } from "./contract.ts";
 
 export const styles = contribute(garden.outputs, () => ({
   id: "styles",
-  generate() {
+  generate(_, kinds) {
+    const files = ["_includes/styles/base.css", ...kinds.map(k => "extensions/" + k.id + "/style.css")];
+    const css = files.map(file => readFileSync(file, "utf8")).join("\n");
     return {
-      files: { "styles/base.css": readFileSync("_includes/styles/base.css", "utf8") },
+      files: { "styles/base.css": css },
       links: [{ rel: "stylesheet", href: "/styles/base.css" }],
     };
   },
@@ -19,7 +21,7 @@ const slug = value => slugify(value, { decamelize: false });
 const tagged = (notes, term) => notes.filter(n => n.topics.includes(term));
 
 function templates() {
-  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(["_includes", "pages"]));
+  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(["_includes", "pages", "extensions"]));
   env.addFilter("slugify", slug);
   env.addFilter("tagged", tagged);
   env.addFilter("section", (notes, kind) => notes.filter(n => n.kind === kind));
@@ -39,7 +41,8 @@ export function pages({ types, articles, notes: garden, colophon, outputs }) {
   const schemas = Object.fromEntries(types.map(t => [t.id, t]));
   const archives = types.filter(t => !t.standalone).map(t => t.id);
   const terms = [...new Set(garden.flatMap(n => n.topics))].sort();
-  const common = { schemas, archives, garden, terms };
+  const standalone = garden.filter(n => schemas[n.kind].standalone);
+  const common = { schemas, archives, standalone, garden, terms };
   const files = new Map();
   const links = outputs.flatMap(output => output.links);
   for (const output of outputs) for (const [path, body] of Object.entries(output.files)) {
@@ -72,7 +75,7 @@ export function render(result) {
   const dir = mkdtempSync("_site-");
   try {
     cpSync("public/_assets", dir + "/assets", { recursive: true });
-    for (const name of ["styles/inter", "styles/stamp.svg",
+    for (const name of ["styles/inter",
       "thread-touch.js", "thread-hover.js", "threads.js", "search.js"])
       cpSync("_includes/" + name, dir + "/" + name, { recursive: true });
     for (const [path, content] of files) {

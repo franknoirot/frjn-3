@@ -39,7 +39,9 @@
       {% for key in archives %}
         <a data-category href="/{{ key }}/"{% if key == archive %} aria-current="page"{% elif key == kind %} aria-current="true"{% endif %}>{{ schemas[key].label }} <sup>{{ garden | section(key) | length }}</sup></a>
       {% endfor %}
-      <a href="/about/" {% if page.url == "/about/" %}aria-current="page"{% endif %}>About</a>
+      {% for item in standalone %}
+      <a href="{{ item.url }}" {% if page.url == item.url %}aria-current="page"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
     </nav>
     <a id="search" href="/search/">Search <kbd hidden>⌘ K</kbd></a>
   </header>
@@ -57,7 +59,9 @@
     <nav aria-label="Footer">
       <a href="/topics/"{% if page.url == "/topics/" %} aria-current="page"{% endif %}>Topics</a>
       <a href="/colophon/"{% if page.url == "/colophon/" %} aria-current="page"{% endif %}>Colophon</a>
-      <a rel="me" href="https://bsky.app/profile/franknoirot.co">Bluesky ↗</a>
+      {% for key in archives %}{% if schemas[key].profile %}
+      <a rel="me" href="{{ schemas[key].profile }}">{{ schemas[key].label }} ↗</a>
+      {% endif %}{% endfor %}
     </nav>
   </footer>
 </body>

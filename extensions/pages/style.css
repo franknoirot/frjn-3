@@ -1,0 +1,10 @@
+.pages .title { display: block }
+.pages a:hover .title { text-decoration: underline; text-underline-offset: .15em }
+.pages img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
+
+@container note (min-width: 11rem) {
+  .pages img { float: left; max-width: 36%; margin: 0 .65rem .35rem 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(portrait), ::view-transition-new(portrait) { height: 100%; object-fit: cover }
+}

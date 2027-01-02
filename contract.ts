@@ -17,7 +17,7 @@ export type Source = {
 
 /** A kind owns its source, indexing policy and paired card/article template. */
 export type Kind = {
-  id: string; label: string; singular?: string; standalone?: boolean; excerpt?: boolean;
+  id: string; label: string; singular?: string; standalone?: boolean; profile?: string; excerpt?: boolean;
   load: (signal: AbortSignal) => Source[] | Promise<Source[]>;
   describe?: (data: Fields, slug: string) => {
     title?: string; created?: string; terms?: (string | undefined)[]; thumbnail?: string;

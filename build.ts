@@ -1,6 +1,7 @@
 import { Registry, type Extension } from "@kittycad/plankton";
 import { garden } from "./contract.ts";
-import kinds, { read } from "./kinds.ts";
+import kinds from "./kinds.ts";
+import { read } from "./vault.ts";
 import { markdown } from "./markdown.ts";
 import { executor } from "./executors.ts";
 import { entry, weave } from "./garden.js";

@@ -7,11 +7,9 @@
   </a>
 {% endmacro %}
 
+{% from "components/article.njk" import articleBody with context %}
 {% macro article() %}
-<div class="lead">
-{% if coverImg %}<img class="cover" data-part="binding" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
-<div class="title-page"{% if coverImg %} data-part="inside"{% endif %}>
-<h1 class="p-name"{% if not coverImg %} data-part="entry"{% endif %}>{{ note.title }}</h1>
+{% call articleBody(cover=coverImg) %}
   <p>{{ subtitle }}<br>{{ 'Edited by ' if not author }}{{ note.author }}</p>
   <p class="meta">
     {% if translator %}Translated by {{ translator }} · {% endif %}
@@ -19,8 +17,7 @@
     {% if pages %}{{ pages }} pages · {% endif %}{{ format }}
     <br>{{ 'Currently checked out' if isBorrowed else 'Available to borrow' }}
   </p>
-</div></div>
-<div class="e-content">{{ content | safe }}</div>
-  <h2>Citation</h2>
-  {% include "components/citation.njk" %}
+{% endcall %}
+<h2>Citation</h2>
+  {% include "books/citation.njk" %}
 {% endmacro %}

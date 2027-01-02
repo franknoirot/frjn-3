@@ -1,0 +1,24 @@
+.projects a:hover .title { text-decoration: underline; text-underline-offset: .15em }
+.projects img { max-height: 6.5rem }
+.projects img, .project-window {
+  box-sizing: border-box;
+  padding-top: .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  --dot: radial-gradient(circle, #888b99 1.5px, transparent 2px);
+  background: var(--dot) 4px 2px, var(--dot) 11px 2px, var(--dot) 18px 2px, var(--surface);
+  background-repeat: no-repeat;
+  background-size: 7px 8px;
+}
+@container note (min-width: 14rem) {
+  .projects img { max-height: 9rem }
+}
+[data-kind="projects"] h1 { font-family: var(--ui); letter-spacing: -.035em }
+[data-kind="projects"] .lead p { margin: .3em 0 }
+.project-window {
+  display: block;
+  margin: 1.5rem auto;
+  padding-top: 1.5rem;
+  background-position: .45rem .5rem, 1.15rem .5rem, 1.85rem .5rem;
+  box-shadow: 0 3px 12px #2519001a;
+}

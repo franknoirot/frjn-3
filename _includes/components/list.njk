@@ -1,5 +1,5 @@
 {% macro card(n) %}
-{% import "types/" + n.kind + ".njk" as view %}
+{% import n.kind + "/view.njk" as view %}
 <div class="summary">{{ view.card(n) }}</div>
 {% endmacro %}
 

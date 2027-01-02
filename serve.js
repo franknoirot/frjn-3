@@ -22,6 +22,6 @@ function build() {
     }
   });
 }
-for (const dir of ["public", "pages", "_includes"]) watch(dir, { recursive: true }, build);
+for (const dir of ["public", "pages", "_includes", "extensions"]) watch(dir, { recursive: true }, build);
 watch(".", (_, file) => { if (file?.match(/\.(js|ts)$/)) build(); });
 build();

@@ -1,0 +1,11 @@
+{% macro articleBody(cover="", date="", envelope=false, window="") %}
+<div class="lead"{% if envelope %} data-part="envelope"{% endif %}>
+{% if cover %}<img class="cover" data-part="binding" src="/assets/{{ cover }}" alt="{{ note.title }}">{% endif %}
+<div class="title-page"{% if cover %} data-part="inside"{% endif %}>
+{% if date %}<time data-part="date" datetime="{{ date }}">{{ date | stamp }}</time>{% endif %}
+<h1 class="p-name"{% if not (cover or envelope or window) %} data-part="entry"{% endif %}>{{ note.title }}</h1>
+{% if caller %}{{ caller() }}{% endif %}
+</div></div>
+{% if window %}<img class="project-window" data-part="window" src="/assets/{{ window }}" alt="{{ note.title }}">{% endif %}
+<div class="e-content"{% if envelope %} data-part="paper"{% endif %}>{{ content | safe }}</div>
+{% endmacro %}

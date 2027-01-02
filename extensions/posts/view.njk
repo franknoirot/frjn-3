@@ -8,14 +8,11 @@
   </a>
 {% endmacro %}
 
+{% from "components/article.njk" import articleBody with context %}
 {% macro article() %}
-<div class="lead">
-{% if coverImg %}<img class="cover" data-part="binding" src="/assets/{{ coverImg }}" alt="{{ note.title }}">{% endif %}
-<div class="title-page"{% if coverImg %} data-part="inside"{% endif %}>
-<h1 class="p-name"{% if not coverImg %} data-part="entry"{% endif %}>{{ note.title }}</h1>
+{% call articleBody(cover=coverImg) %}
   {% if description %}<p class="p-summary"><em>{{ description }}</em></p>{% endif %}
   <p class="meta">{{ category | capitalize }} · {{ growthStage | capitalize }} · Posted {{ created | stamp }}
   {% if updated and updated | stamp != created | stamp %} · Last tended {{ updated | stamp }}{% endif %}</p>
-</div></div>
-<div class="e-content">{{ content | safe }}</div>
+{% endcall %}
 {% endmacro %}

@@ -1,5 +1,6 @@
-import { articleText, previewDescription } from "./article-text.js";
-import { blueskyPost, blueskyCard } from "./bluesky.js";
+import { articleText } from "./extensions/standard/text.js";
+import { previewDescription } from "./preview.js";
+import { blueskyPost, blueskyCard } from "./extensions/bluesky/embed.js";
 import { documentRecord, records, site } from "./extensions/standard/records.js";
 import test from "node:test";
 import assert from "node:assert/strict";

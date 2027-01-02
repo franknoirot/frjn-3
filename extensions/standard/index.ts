@@ -1,7 +1,7 @@
 import { contribute } from "@kittycad/plankton";
 import { garden } from "../../contract.ts";
 import { transforms } from "../../markdown.ts";
-import { articleText } from "../../article-text.js";
+import { articleText } from "./text.js";
 import { publishes, records, site } from "./records.js";
 
 export default [

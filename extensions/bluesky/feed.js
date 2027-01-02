@@ -1,9 +1,9 @@
 import { contribute } from "@kittycad/plankton";
 import { escapeHtml } from "markdown-it/lib/common/utils.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
-import { garden } from "./contract.ts";
-import { did, origin } from "./identity.js";
-import { visible } from "./bluesky.js";
+import { garden } from "../../contract.ts";
+import { did, origin } from "../../identity.js";
+import { visible } from "./embed.js";
 
 const profile = actor => "https://bsky.app/profile/" + encodeURIComponent(actor).replaceAll("%3A", ":");
 const permalink = (actor, key) => profile(actor) + "/post/" + key;
@@ -100,13 +100,13 @@ async function load(signal) {
   return posts;
 }
 
-/** @type {import("./contract.ts").Capability} */
+/** @type {import("../../contract.ts").Capability} */
 const renderer = {
   id: "bluesky.render", matches: ".bsky",
   execute: contents => richText(JSON.parse(contents)),
 };
 
 export default [
-  contribute(garden.kinds, () => ({ id: "bluesky", label: "Bluesky", load })),
+  contribute(garden.kinds, () => ({ id: "bluesky", label: "Bluesky", profile: profile("franknoirot.co"), load })),
   contribute(garden.capabilities, () => renderer),
 ];

@@ -1,5 +1,5 @@
 {% from "components/list.njk" import card %}
-{% import "types/" + kind + ".njk" as view with context %}
+{% import kind + "/view.njk" as view with context %}
 <article class="h-entry" data-kind="{{ kind }}">
 {{ view.article() }}
 </article>

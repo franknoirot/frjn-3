@@ -9,7 +9,7 @@ import "prismjs/components/prism-yaml.js";
 import { garden, type Context } from "./contract.ts";
 import { obsidian } from "./garden.js";
 import type Token from "markdown-it/lib/token.mjs";
-import { previewDescription } from "./article-text.js";
+import { previewDescription } from "./preview.js";
 
 const parser = new MarkdownIt({
   html: true,
