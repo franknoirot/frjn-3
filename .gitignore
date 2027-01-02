@@ -4,3 +4,5 @@ _site
 
 # The local Obsidian vault stays private. Only public/ is built.
 /content/
+/_site-*/
+/.bluesky-cache.json

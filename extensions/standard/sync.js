@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { did, publication, site } from "./standard.js";
+import { did } from "../../identity.js";
+import { publication, site } from "./records.js";
 
 async function get(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10000), redirect: "error" });
@@ -9,7 +10,11 @@ async function get(url) {
 
 // Use the canonical site's manifest even for late or retried deploy events.
 export async function liveRecords() {
-  const proof = await (await get(publication.url + "/.well-known/site.standard.publication")).text();
+  const response = await fetch(publication.url + "/.well-known/site.standard.publication",
+    { signal: AbortSignal.timeout(10000), redirect: "error" });
+  if (response.status === 404) return;
+  if (!response.ok) throw Error("Publication proof returned " + response.status);
+  const proof = await response.text();
   if (proof.trim() !== site) throw Error("Wrong publication proof");
   return (await get(publication.url + "/standard.json")).json();
 }

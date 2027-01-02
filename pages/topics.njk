@@ -1,10 +1,6 @@
----
-title: Topics
----
 <h1>Topics</h1>
-{% set terms = collections.garden | topics %}
 <ul class="topics">
   {% for term in terms %}
-  <li id="{{ term | slugify }}"><a href="/topics/{{ term | slugify }}/">{{ term }}</a> <sup>{{ collections.garden | tagged(term) | length }}</sup></li>
+  <li id="{{ term | slugify }}"><a href="/topics/{{ term | slugify }}/">{{ term }}</a> <sup>{{ garden | tagged(term) | length }}</sup></li>
   {% endfor %}
 </ul>

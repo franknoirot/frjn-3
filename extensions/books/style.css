@@ -1,0 +1,55 @@
+/* Keep captions out of the grid so revealing one never moves a thread. */
+:scope.books { position: relative; anchor-scope: --book }
+:scope.books:is(:hover, :focus-within) { z-index: 1 }
+.summary a { display: grid; justify-items: center; font-size: .93rem }
+.summary img {
+  height: 8.5rem;
+  max-height: none;
+  border-radius: 1px 3px 3px 1px;
+  box-shadow: 1px 0 var(--canvas), 2px 0 #aaa, 3px 3px 5px #0003;
+  margin: 0;
+}
+.caption {
+  text-align: center;
+  text-wrap: balance;
+}
+.summary img + .caption {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  margin-block: var(--inset);
+  padding: var(--inset);
+  background: var(--canvas);
+  box-shadow: 0 2px 8px #0002;
+  pointer-events: none;
+  opacity: 0;
+}
+:scope.books:is(:hover, :focus-within) img + .caption {
+  inset: 100% 0 auto;
+  opacity: 1;
+}
+@supports (anchor-scope: --book) and (position-area: bottom) {
+  .summary a { anchor-name: --book }
+  :scope.books:is(:hover, :focus-within) img + .caption {
+    position: fixed;
+    inset: auto;
+    position-anchor: --book;
+    position-area: bottom center;
+    position-try-fallbacks: flip-block;
+    width: 100cqi;
+    box-sizing: border-box;
+  }
+}
+:scope.books small { font-weight: normal; margin-bottom: 0 }
+@media (prefers-color-scheme: dark) {
+  .summary img + .caption { background: var(--surface) }
+}
+@container note (min-width: 14rem) {
+  .summary img { height: 11rem }
+}
+.grid:has(.aimed) :scope:hover img + .caption { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  :scope.books:is(:hover, :focus-within) .caption { transition: opacity 140ms }
+}
+.margins :scope:is(:hover, :focus-within) img + .caption { inset: 0; opacity: 0; position: absolute }
+.reason { text-align: center }

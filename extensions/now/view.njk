@@ -1,0 +1,10 @@
+{% from "components/title.njk" import title as cardTitle %}
+{% macro card(n) %}
+  {{ cardTitle(n, "date") }}
+{% endmacro %}
+
+{% from "components/article.njk" import articleBody with context %}
+{% macro article() %}
+{{ articleBody(date=note.slug) }}
+<p><em>– frank</em></p>
+{% endmacro %}

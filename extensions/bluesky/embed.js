@@ -2,9 +2,14 @@
 const permalink = /^https:\/\/bsky\.app\/profile\/([\w.-]+|did:plc:[a-z2-7]{24})\/post\/([a-zA-Z0-9_-]+)\/?(?:[?#].*)?$/;
 const api = "https://public.api.bsky.app/xrpc/";
 
-export async function blueskyPost(url, request = fetch) {
+export function visible(post) {
+  return ![...post.labels ?? [], ...post.author.labels ?? []].some(l => !l.neg);
+}
+
+export async function blueskyPost(url, request = fetch, cancellation = undefined) {
   const [, actor, key] = permalink.exec(url);
-  const signal = AbortSignal.timeout(6000);
+  const timeout = AbortSignal.timeout(6000);
+  const signal = cancellation ? AbortSignal.any([timeout, cancellation]) : timeout;
   async function get(path) {
     const response = await request(api + path, { signal });
     if (!response.ok) throw Error(response.status);
@@ -15,7 +20,7 @@ export async function blueskyPost(url, request = fetch) {
   const uri = "at://" + did + "/app.bsky.feed.post/" + key;
   const { posts } = await get("app.bsky.feed.getPosts?uris=" + encodeURIComponent(uri));
   const post = posts.find(p => p.uri === uri);
-  if (!post || [...post.labels ?? [], ...post.author.labels ?? []].some(l => !l.neg)) return;
+  if (!post || !visible(post)) return;
   return post;
 }
 
@@ -26,42 +31,35 @@ export function blueskyCard(post, escape) {
   const images = (embed?.images ?? embed?.media?.images ?? [])
     .filter(i => i.thumb?.startsWith("https://cdn.bsky.app/"))
     .map(i => `<img loading="lazy" src="${escape(i.thumb)}" alt="${escape(i.alt || "")}">`).join("");
-  return `<a class="sky-post" href="${escape(url)}"><strong>${escape(author.displayName || author.handle)}</strong>
+  return `<a class="sky-post embed" data-kind="bluesky" href="${escape(url)}"><strong>${escape(author.displayName || author.handle)}</strong>
     <small>@${escape(author.handle)}</small><span>${escape(record.text)}</span>${images}
     <small>${date} · View on Bluesky ↗</small></a>`;
 }
 
-// Use the garden's first Markdown pass to fetch each post once per build.
-// During rendering the original paragraph doubles as the offline fallback.
-export function bluesky(md) {
+// One cache per mounted extension. Failed requests leave the author's link intact.
+export function bluesky(escape) {
   const cards = new Map();
-  md.core.ruler.after("vault", "bluesky", ({ tokens, env }) => {
+  return async ({ tokens, signal, note }) => {
     const seen = new Set();
+    const inserts = [];
     for (const [i, block] of tokens.entries()) {
       if (block.type !== "inline" || tokens[i + 1]?.type !== "paragraph_close") continue;
-      const links = block.children.filter(t => t.type === "link_open").map(t => t.attrGet("href"));
       const bare = permalink.test(block.content);
+      const links = block.children.filter(t => t.type === "link_open").map(t => t.attrGet("href"));
       for (const url of bare ? [block.content] : links) {
-        if (!permalink.test(url) || seen.has(url)) continue;
+        if (!permalink.test(url)) continue;
+        note?.links.add(url);
+        if (!cards.has(url)) cards.set(url, blueskyPost(url, fetch, signal)
+          .then(post => post && blueskyCard(post, escape))
+          .catch(() => console.warn("Bluesky embed unavailable:", url)));
+        const card = seen.has(url) ? null : await cards.get(url);
         seen.add(url);
-        if (env.note && !cards.has(url)) {
-          const pending = blueskyPost(url).then(post => {
-            cards.set(url, post && blueskyCard(post, md.utils.escapeHtml));
-          }).catch(() => { cards.set(url, null); console.warn("Bluesky embed unavailable:", url); });
-          cards.set(url, pending);
-        }
-        if (env.note) continue;
-        const card = cards.get(url);
         if (bare) {
-          const href = md.utils.escapeHtml(url);
+          const href = escape(url);
           block.children = [{ type: "html_inline", content: card || `<a href="${href}">${href}</a>` }];
-        } else if (card) {
-          (tokens[i + 1].meta ??= []).push(card);
-        }
+        } else if (card) inserts.push([i + 2, { type: "html_block", content: card }]);
       }
     }
-  });
-  md.renderer.rules.paragraph_close = (tokens, i, opts, env, renderer) =>
-    renderer.renderToken(tokens, i, opts) + (tokens[i].meta ?? []).join("");
-  return cards;
+    for (const [index, card] of inserts.reverse()) tokens.splice(index, 0, card);
+  };
 }

@@ -1,0 +1,7 @@
+.title { display: block }
+.summary a:hover .title { text-decoration: underline; text-underline-offset: .15em }
+.summary img { width: 3.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
+
+@container note (min-width: 11rem) {
+  .summary img { float: left; max-width: 36%; margin: 0 .65rem .35rem 0 }
+}

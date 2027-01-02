@@ -1,0 +1,15 @@
+{% from "components/title.njk" import date as cardDate %}
+{% macro card(n) %}
+  <a data-part="envelope" href="{{ n.url }}" aria-label="{{ n.title }}, {{ n.date | stamp }}">
+    {{ cardDate(n) }}
+    <span class="title">{{ n.to or n.title }}</span>
+    {% if n.subject %}<small>{{ n.subject }}</small>{% endif %}
+  </a>
+{% endmacro %}
+
+{% from "components/article.njk" import articleBody with context %}
+{% macro article() %}
+{% call articleBody(envelope=true) %}
+  <p class="meta">{% if subject %}To {{ to }} · {% endif %}Sent {{ date | stamp }}</p>
+{% endcall %}
+{% endmacro %}

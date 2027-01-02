@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { liveRecords, plan } from "../../standard-sync.js";
+import { liveRecords, plan } from "../../extensions/standard/sync.js";
 
 async function post(method, body, token) {
   const headers = { "Content-Type": "application/json" };
@@ -17,6 +17,7 @@ export default async function handler(request, context) {
   console.log("Standard.site deploy", target, payload.branch, payload.id);
   if (target !== "production" || (payload.branch && payload.branch !== "main")) return;
   const records = await liveRecords();
+  if (!records) return;
   const batch = await plan(records);
   if (!batch.writes.length) return console.log("Standard.site is current");
   const password = process.env.STANDARD_APP_PASSWORD;

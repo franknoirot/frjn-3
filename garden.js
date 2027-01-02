@@ -1,42 +1,45 @@
-// Each public folder contributes its label and the fields readers can follow.
-// The same entries drive archives, search, and both directions of a link.
-const split = value => [value].flat().filter(Boolean).flatMap(text => text.split(/,\s*/));
-
-export const schemas = {
-  posts: { label: "Posts", singular: "Post", terms: d => [d.category] },
-  books: { label: "Books", singular: "Book", terms: d => [d.author, d.editor, d.category] },
-  projects: { label: "Projects", singular: "Project", terms: d => [d.organization, ...split(d.tools)] },
-  letters: { label: "Letters", singular: "Letter", terms: d => [d.to] },
-  now: { label: "Now" },
-  pages: { label: "Pages", singular: "Page", standalone: true },
-};
+export const split = value => [value].flat().filter(Boolean).flatMap(text => text.split(/,\s*/));
 
 function asset(src) {
   if (!src || /^([a-z]+:|\/)/i.test(src)) return src;
   return "/assets/" + src.replace(/^_assets\//, "");
 }
 
-export function entry({ data, url, page }) {
-  const { kind, title, subject, updated, created, date, tags } = data;
-  const fields = schemas[kind].terms?.(data) ?? [];
-  const terms = [...fields, ...split(tags)].flat().filter(Boolean)
+/** @param {import("./contract.ts").Kind} type @param {import("./contract.ts").Source} source */
+export function entry(type, { slug, data, aliases = [], links = [] }) {
+  const kind = type.id;
+  const fields = type.describe?.(data, slug);
+  const terms = [...(fields?.terms ?? []), ...split(data.tags)].flat().filter(Boolean)
     .map(s => s.trim().toLowerCase()).filter(t => t && !["book", "post"].includes(t));
-  const image = data.thumbnail || data.coverImg || data.image;
+  const created = fields?.created || data.created;
   return {
-    kind, url, slug: page.fileSlug, label: schemas[kind].singular || schemas[kind].label,
-    title: title || subject || (data.to && "Letter to " + data.to) || page.fileSlug,
-    created: kind === "now" ? page.fileSlug : created,
-    date: updated || created || (kind === "now" ? page.fileSlug : date),
-    terms: [...new Set(terms)], category: data.category, stage: data.growthStage, description: data.description,
-    thumbnail: asset(image),
-    author: data.author || data.editor, year: data.firstPublished || data.publishDate,
-    role: data.role, subject, organization: data.organization, to: data.to, links: new Set(),
+    ...fields, kind, slug, aliases: [...aliases], url: "/" + (type.standalone ? "" : kind + "/") + slug + "/",
+    label: type.singular || type.label, excerpt: type.excerpt,
+    title: data.title || fields?.title || slug, created, date: data.updated || created || data.date,
+    terms: [...new Set(terms)], stage: data.growthStage, description: data.description,
+    thumbnail: asset(data.thumbnail || fields?.thumbnail || data.image), links: new Set(links),
+    textContent: "",
   };
 }
 
 // A shared neighbor is a two-link path through the garden. Among topic
 // matches, a specific tool or author carries more weight than a genre.
-export function weave(notes) {
+export function weave(notes, origin = "") {
+  // A remote permalink can identify a local card without rewriting the article link.
+  const paths = new Map();
+  for (const note of notes) for (const key of [note.url, ...note.aliases]) {
+    if (paths.has(key)) throw Error("Duplicate garden address: " + key);
+    paths.set(key, note.url);
+  }
+  function target(link) {
+    if (origin && link.startsWith(origin + "/")) {
+      const path = link.slice(origin.length).split(/[?#]/)[0];
+      return paths.get(path.replace(/\/?$/, "/"));
+    }
+    return paths.get(link) ?? paths.get(link.split(/[?#]/)[0].replace(/\/$/, ""));
+  }
+  const targets = new Map(notes.map(n => [n, new Set([...n.links].map(target))]));
+  const pointsTo = (from, to) => targets.get(from).has(to.url);
   const topics = new Map();
   const neighbors = new Map();
   for (const note of notes) {
@@ -44,12 +47,12 @@ export function weave(notes) {
       if (!topics.has(term)) topics.set(term, []);
       topics.get(term).push(note);
     }
-    neighbors.set(note, new Set(notes.filter(n => n !== note && (note.links.has(n.url) || n.links.has(note.url)))));
+    neighbors.set(note, new Set(notes.filter(n => n !== note && (pointsTo(note, n) || pointsTo(n, note)))));
   }
   return notes.map(note => {
     const direct = [...neighbors.get(note)];
-    const outgoing = direct.filter(n => note.links.has(n.url));
-    const incoming = direct.filter(n => n.links.has(note.url));
+    const outgoing = direct.filter(n => pointsTo(note, n));
+    const incoming = direct.filter(n => pointsTo(n, note));
     const related = notes.filter(n => n !== note && !neighbors.get(note).has(n)).map(n => {
       const via = direct.find(other => neighbors.get(n).has(other));
       const shared = note.terms.filter(t => n.terms.includes(t));
@@ -62,15 +65,15 @@ export function weave(notes) {
   });
 }
 
-// Resolve only public, unambiguous names. Both passes use Markdown tokens
+// Resolve only public, unambiguous names. Use Markdown tokens
 // so that a code sample demonstrating [[syntax]] never becomes a backlink.
-export function obsidian(md, notes) {
-  function resolve(raw) {
+export function obsidian(md) {
+  function resolve(raw, notes) {
     const [path, fragment] = raw.split("#");
     const name = md.normalizeLinkText(path).replace(/^\/?(?:public\/)?/, "")
       .replace(/^work\//, "projects/").replace(/^api\/books\//, "books/")
       .replace(/\.md$|\/$/, "");
-    const matches = notes().filter(n => n.slug === name || n.url === "/" + name + "/");
+    const matches = notes.filter(n => n.slug === name || n.url === "/" + name + "/");
     if (matches.length === 1) return matches[0].url + (fragment ? "#" + fragment : "");
   }
 
@@ -80,7 +83,7 @@ export function obsidian(md, notes) {
     if (!silent) {
       const [, image, raw, alias] = match;
       const label = (alias || raw).trim();
-      const url = resolve(raw.trim());
+      const url = resolve(raw.trim(), state.env.notes);
       if (image) {
         const token = state.push("image", "img", 0);
         token.attrSet("src", md.normalizeLink(raw.trim()));
@@ -119,11 +122,12 @@ export function obsidian(md, notes) {
         if (env.note) env.note.thumbnail ??= src;
       }
       if (token.type === "link_open") {
-        const url = resolve(token.attrGet("href"));
+        const href = token.attrGet("href");
+        const url = resolve(href, env.notes);
         if (url) {
           token.attrSet("href", url);
           env.note?.links.add(url.split("#")[0]);
-        }
+        } else env.note?.links.add(href);
       }
     }
   });
